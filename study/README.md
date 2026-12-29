@@ -1,23 +1,8 @@
-# Study first: how a recommender is built
+# Study first
 
-Before any code, both of you go through the whole pipeline once. A recommender is a chain of 12 decisions, and most of them are business decisions before they are technical ones. For each step you learn what is needed, the options, the trade-offs, the business view and how to test it. Then you make one decision together.
+Before we write any code, we both go through the whole thing once: how a recommender gets built, from "do we even need one" to "is it still working". There are 12 steps. In each one we look at what you need, which options there are, what they cost you, how a business would look at it and how you'd test it, and then we make one decision together.
 
-For why this project chose a particular tool, see [Why each technology was chosen](../docs/technology_choices.md). Every week also has [one question to argue about](../discussions/README.md).
-
-## The plan: one week of overview, then a little each week
-
-| Week | Focus | Read | Decide together | Extra source |
-| --- | --- | --- | --- | --- |
-| [1](../weeks/week1.md) | The whole pipeline, requirements, first look at the data | All 12 steps, overview | What a good recommendation is, main metric, split dates, what may be public | None |
-| [2](../weeks/week2.md) | Data, splitting, metrics, bestseller baseline | [2](part1_goal_and_metrics.md), [3](part2_data.md), [4](part2_data.md) | What counts as “liked”, and the dates that split the data | [Data leakage study](https://arxiv.org/abs/2010.11060v4) |
-| [3](../weeks/week3.md) | Matrix factorization (ALS), recommendation API, text embeddings, product tools | [5](part3_candidates_and_ranking.md), [8](part4_final_list_and_cold_start.md) | What a first-time customer sees, and the API format | [Two decades at Amazon](https://scispace.com/pdf/two-decades-of-recommender-systems-at-amazon-com-3q7ahl8aiw.pdf) |
-| [4](../weeks/week4.md) | Docker, public deployment, a first Kubernetes lab, all done together | [9](part5_serving_and_testing.md), [11](part6_operations_and_ai.md) | When to roll back, and what people see when it breaks | [Booking.com’s lessons](https://blog.acolyer.org/2019/10/07/150-successful-machine-learning-models/) |
-| [5](../weeks/week5.md) | Two-Tower, image embeddings, review search | [4](part2_data.md), [5](part3_candidates_and_ranking.md), [8](part4_final_list_and_cold_start.md) | Which experiments to run, three at most | [YouTube’s two-stage design](https://gwern.net/doc/ai/nn/retrieval/2016-covington.pdf) |
-| [6](../weeks/week6.md) | Ranking with LightGBM, taste texts, first two ways to reorder | [6](part3_candidates_and_ranking.md), [7](part4_final_list_and_cold_start.md), [10](part5_serving_and_testing.md), [12](part6_operations_and_ai.md) | What may and may not go into a taste text | [An LLM re-ranker in production](https://arxiv.org/abs/2607.14835) |
-| [7](../weeks/week7.md) | The reordering agent and the four-way comparison | [10](part5_serving_and_testing.md), [12](part6_operations_and_ai.md) | What would count as worth it, before seeing results, and how much to hand to the agent | [An agent with keyword search only](https://arxiv.org/abs/2602.23368) |
-| [8](../weeks/week8.md) | Shopping assistant, tests, report and demo | [1](part1_goal_and_metrics.md), [2](part1_goal_and_metrics.md), [12](part6_operations_and_ai.md) | Adopt, adopt with conditions, or hold | [Offline and online results compared](https://arxiv.org/pdf/1908.08328) |
-
-**After week 1 you have** the agreed [goals](../project/01_goals.md) and the first three rows of the [decision log](../project/02_decision_log.md).
+We won't go through the math here, and you don't have to read papers in full. You learn each algorithm by building it later. If you want to know why we picked a particular tool, that's in [technology choices](../docs/technology_choices.md), and every week also has [something to discuss](../discussions/README.md).
 
 ## The whole map
 
@@ -35,36 +20,41 @@ flowchart TB
     s12 -.-> s9
 ```
 
-Steps 5 to 7 are what people usually call “the recommender”. The steps around them decide whether it is worth anything.
+When people say "the recommender" they usually mean steps 5 to 7. But whether any of it is worth something gets decided in the steps around them.
 
-## What each file is for
-
-| File | What you study |
+| File | Steps |
 |---|---|
-| [`part1_goal_and_metrics.md`](part1_goal_and_metrics.md) | Steps 1 and 2: goal and metrics |
-| [`part2_data.md`](part2_data.md) | Steps 3 and 4: data |
-| [`part3_candidates_and_ranking.md`](part3_candidates_and_ranking.md) | Steps 5 and 6: candidates and ranking |
-| [`part4_final_list_and_cold_start.md`](part4_final_list_and_cold_start.md) | Steps 7 and 8: final list and cold start |
-| [`part5_serving_and_testing.md`](part5_serving_and_testing.md) | Steps 9 and 10: serving and testing |
-| [`part6_operations_and_ai.md`](part6_operations_and_ai.md) | Steps 11 and 12: operations and AI |
+| [`part1_goal_and_metrics.md`](part1_goal_and_metrics.md) | 1 and 2: goal and metrics |
+| [`part2_data.md`](part2_data.md) | 3 and 4: data |
+| [`part3_candidates_and_ranking.md`](part3_candidates_and_ranking.md) | 5 and 6: candidates and ranking |
+| [`part4_final_list_and_cold_start.md`](part4_final_list_and_cold_start.md) | 7 and 8: final list and cold start |
+| [`part5_serving_and_testing.md`](part5_serving_and_testing.md) | 9 and 10: serving and testing |
+| [`part6_operations_and_ai.md`](part6_operations_and_ai.md) | 11 and 12: operations and AI |
 
-## Hours
+## When to read what
 
-|  | Each of you |
-| --- | --- |
-| Week 1 | 12 h: read the guide (4 h), write your own answer to each decision (3 h), two meetings (2 h), write the goal page and the decision log together (1 h), your own task (2 h) |
-| Weeks 2 to 8, study part of each week | 2 h: reread the steps and the source (1 h 15 min), meet (45 min) |
-| Whole study | 26 h |
+We read everything once in week 1 and come back to the matching steps in the week we build them.
 
-You both write code, in separate areas. The recommender owner builds the models, the ranking and the API. The AI tools owner builds the metrics, taste texts, review search and product tools. Your own task in week 1 is a first look at the data files for the recommender owner, and the draft requirements for the AI tools owner.
+| Week | What it's about | Read again | Decide together | Extra source |
+| --- | --- | --- | --- | --- |
+| [1](../weeks/week1.md) | The whole pipeline, requirements, first look at the data | All 12 steps | What a good recommendation is, main metric, split dates, what may be public | None |
+| [2](../weeks/week2.md) | Splitting, metrics, bestseller baseline | [2](part1_goal_and_metrics.md), [3](part2_data.md), [4](part2_data.md) | What counts as "liked", and the dates that split the data | [Data leakage study](https://arxiv.org/abs/2010.11060v4) |
+| [3](../weeks/week3.md) | ALS, recommendation API, text embeddings, product tools | [5](part3_candidates_and_ranking.md), [8](part4_final_list_and_cold_start.md) | What a first-time customer sees, and the API format | [Two decades at Amazon](https://scispace.com/pdf/two-decades-of-recommender-systems-at-amazon-com-3q7ahl8aiw.pdf) |
+| [4](../weeks/week4.md) | Docker, public deployment, a first Kubernetes lab | [9](part5_serving_and_testing.md), [11](part6_operations_and_ai.md) | When to roll back, and what people see when it breaks | [Booking.com's lessons](https://blog.acolyer.org/2019/10/07/150-successful-machine-learning-models/) |
+| [5](../weeks/week5.md) | Two-Tower, image embeddings, review search | [4](part2_data.md), [5](part3_candidates_and_ranking.md), [8](part4_final_list_and_cold_start.md) | Which experiments to run, three at most | [YouTube's two-stage design](https://gwern.net/doc/ai/nn/retrieval/2016-covington.pdf) |
+| [6](../weeks/week6.md) | Ranking with LightGBM, taste texts, first two ways to reorder | [6](part3_candidates_and_ranking.md), [7](part4_final_list_and_cold_start.md), [10](part5_serving_and_testing.md), [12](part6_operations_and_ai.md) | What may and may not go into a taste text | [An LLM re-ranker in production](https://arxiv.org/abs/2607.14835) |
+| [7](../weeks/week7.md) | The reordering agent and the four-way comparison | [10](part5_serving_and_testing.md), [12](part6_operations_and_ai.md) | What would count as worth it, before we see results, and how much to hand to the agent | [An agent with keyword search only](https://arxiv.org/abs/2602.23368) |
+| [8](../weeks/week8.md) | Shopping assistant, tests, report and demo | [1](part1_goal_and_metrics.md), [2](part1_goal_and_metrics.md), [12](part6_operations_and_ai.md) | Adopt, adopt with conditions, or hold | [Offline and online results compared](https://arxiv.org/pdf/1908.08328) |
 
-In week 1, the first meeting covers steps 1 to 4 and the second covers steps 5 to 12. For each step, the person who will build it explains it in plain words, the other one challenges it, and both agree. The rest of weeks 2 to 8 is for building and for testing each other’s work.
+Week 1 takes each of us about 12 hours: 4 to read, 3 to write down our own answer to every decision, two meetings of an hour, one hour to write the [goals](../project/01_goals.md) and the first three rows of the [decision log](../project/02_decision_log.md) together, and 2 for our own task. For the recommender side that's a first look at the data files, for the AI side a draft of the requirements. After that it's about 2 hours a week, 26 in total.
 
-Record decisions in the project’s decision log, and the goal on the one-page goal document. Try each decision before opening “What a strong answer covers”.
+The first meeting covers steps 1 to 4 and the second one steps 5 to 12. Whoever is going to build a step explains it in plain words, and the other one tries to find holes.
 
-## Enough to start coding
+Write your own answer to each decision before you open ours. Short and rough is fine. If you can't settle something, put it in the decision log and come back to it in the week where we build that step.
 
-Stop studying when both of you can do these without notes:
+## When we can start coding
+
+When both of us can do these without notes. Then stop studying, even if it feels early.
 
 - [ ] State the goal, one main metric and two guardrails.
 - [ ] Draw the path from all products to the ten on screen, with a rough count at each stage.
@@ -72,13 +62,11 @@ Stop studying when both of you can do these without notes:
 - [ ] Explain why a better offline score may not help the business.
 - [ ] Say what a brand-new user sees, and what everyone sees when the model is down.
 - [ ] Say how a new model is launched, and what would stop the launch.
-- [ ] Agree the goal page and the first three decisions in the log: the main metric, the split dates and what may be public.
+- [ ] Agree on the goal page and the first three decisions in the log: the main metric, the split dates and what may be public.
 
-**You do not need** to derive the maths, know every model, or read papers in full. You will learn each algorithm by building it.
+## The same steps in four businesses
 
-**Stop after week 1.** Short, rough answers are enough in week 1. If a question is still open, write it in the decision log and settle it in the week that builds that step.
-
-## The same steps, four businesses
+What's hard depends a lot on what you're recommending. It's worth asking which of these columns you're in at every step, because a model that's fine in one can be unacceptable in another.
 
 |  | Short video | E-commerce | Film and music streaming | Finance |
 | --- | --- | --- | --- | --- |
@@ -86,20 +74,16 @@ Stop studying when both of you can do these without notes:
 | Strongest signal | Watch time, skips, replays | Purchase, basket, return | Finished titles, repeat listening | Holdings and applications, both rare |
 | Item lifetime | Hours to days | Months, limited by stock | Years | Years, with changing terms |
 | Cost of a bad suggestion | A swipe | A return, lost trust | A wasted evening | Financial harm to the customer |
-| So the hard part is | Freshness and speed | Stock, price, margin | Long-term satisfaction | Suitability and explanation |
+| The hard part | Freshness and speed | Stock, price, margin | Long-term satisfaction | Suitability and explanation |
 
-Ask “which column are we in?” at every step. The same model can be right in one column and unacceptable in another.
+## The game shop
 
-## The case you decide on
+All the decisions are about the same client, so the answers build on each other. We made up the shop and all its numbers.
 
-Every decision uses one fictional client, so your answers build on each other. **All figures are invented for the exercise.**
+It's an online video game shop with 40,000 visitors a day, 2,000 of them new, and it earns about $8 on each order. It sells 26,000 products and gets about 150 new ones every week. Right now everyone sees the same page, the bestsellers of the last seven days.
 
-- An online video game shop with 40,000 visitors a day, 2,000 of them new. It earns about $8 on each order.
-- It sells 26,000 products, and about 150 new ones arrive each week.
-- Today everyone sees the same page: the bestsellers of the last seven days.
-- Of every 100 visitors, 3 buy something. Of every 100 orders, 8 are sent back. Management wants more sales that customers keep.
-- The team is two engineers for one quarter. The page must answer within 200 ms.
+Out of 100 visitors, 3 buy something. Out of 100 orders, 8 get sent back. Management wants more sales that customers keep. The team is two engineers for one quarter, and the page has to answer within 200 ms.
 
-## Sources
+## About the sources
 
-Company claims are linked where they appear. Most are the companies’ own reports, so read them as evidence of what worked there, not as a promise. The YouTube design is from 2016 and the Netflix figures from 2015. Tables without a link are general engineering judgement.
+When we quote a company there's a link. Most of these are the companies' own reports, so they show what worked there and may not carry over. The YouTube design is from 2016 and the Netflix figures are from 2015. Tables without a link are general engineering judgement.

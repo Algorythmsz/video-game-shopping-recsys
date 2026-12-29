@@ -1,12 +1,10 @@
-# Part 4. Final list and cold start
+# Part 4: Final list and cold start
 
-The client in the questions is the invented game shop from the [study plan](README.md#the-case-you-decide-on). Try each decision before you open the answer.
+*The questions are about the [game shop](README.md#the-game-shop) we made up. Try each one before you open our answer.*
 
-## Step 7. Final list: variety, stock and business rules
+## Step 7: From scores to a page
 
-Ranking scores each item alone, but people see a list. Ten excellent racing games in a row make a poor page.
-
-**What you need:** hard rules that always apply, soft goals that trade against relevance, and an owner for each rule.
+The ranking model scores each item by itself, but people see a list. Ten excellent racing games in a row are still a poor page. So after ranking there's another step, with hard rules that always apply and softer goals that you weigh against relevance.
 
 | Option | Good at | Weak at | Choose it when |
 | --- | --- | --- | --- |
@@ -16,48 +14,46 @@ Ranking scores each item alone, but people see a list. Ten excellent racing game
 | Diversity algorithm | Balances relevance and difference | Harder to explain and tune | Lists feel repetitive after simple rules |
 | Whole-page model | Considers what belongs together | Complex, needs much traffic | Large, mature systems |
 
-**The trade-off:** variety usually lowers the predicted score of the list and may still raise what matters. YouTube reported that planning the page around different user intents [raised overall enjoyment by 0.09% and daily active users by 0.05%](https://arxiv.org/html/2405.12327v3) in live tests. Small percentages count at that size and would be invisible in a small app.
+More variety usually lowers the predicted score of the list, and it can still be the better list. YouTube reported that planning the page around different user intents [raised overall enjoyment by 0.09% and daily active users by 0.05%](https://arxiv.org/html/2405.12327v3) in live tests. At their size that's a lot. In a small app you'd never see it.
 
-**Business view.** Every department will ask for a boost. Each one costs relevance, so ask for an owner, an end date and a measured cost. Paid placement should be labelled. Check the share of views going to small creators or sellers too: if they earn nothing, they leave, and the catalog shrinks.
+In a company, every department will sooner or later ask for a boost. Each one costs relevance, so ask for an owner, an end date and a measured cost, and label paid placement. Also look at how many views go to small creators or sellers. If they earn nothing they leave, and there's less to recommend.
 
-**How to test it:** turn off one rule at a time and compare. Then look at 20 real lists by eye, since repetition is obvious to a person and invisible in Recall.
+To test, turn off one rule at a time and compare. And look at 20 real lists yourself. Repetition jumps out at you right away and doesn't show up in Recall at all.
 
 **Decide:** marketing wants the games from its campaign in the top three places for everyone. What do you answer?
 
 <details>
-<summary>What a strong answer covers</summary>
+<summary>What we'd expect in an answer</summary>
 
-Do not simply refuse. Offer one labelled place, below the first position, for a fixed period, shown to a share of visitors so its cost can be measured. Leave out people who cannot play the game on their console. State the guardrail that ends it, such as orders per 100 visitors. That turns an argument about opinions into a test with a price.
+Don't just refuse. Offer one labelled place, below the first position, for a fixed period, shown to a share of visitors so you can measure what it costs. Leave out people who can't play the game on their console. Say which guardrail ends it, such as orders per 100 visitors. Then you're no longer arguing about opinions, because the campaign has a price.
 
 </details>
 
-## Step 8. New users and new items: the cold start
+## Step 8: New users and new items
 
-Models learn from history, so they are weakest exactly where growth happens. The client has 2,000 new visitors every day and 150 new products every week.
-
-**What you need:** a default for people with no history, a path for items with no views, and an agreed cost for learning.
+Models learn from history, so they're weakest exactly where a shop grows. Ours gets 2,000 new visitors every day and 150 new products every week, and has no history for any of them. This is called the cold start.
 
 | Option | Helps | Good at | Weak at |
 | --- | --- | --- | --- |
 | Popular items by country, device or time | New users | Works at once | Same for many, feeds popularity |
 | Ask for interests at sign-up | New users | Clear signal | Extra step, some people leave |
 | React to the first few actions | New users | Quick, no questions | Needs fresh data within the visit |
-| Text, image and category similarity | New items | Works before the first view | Cannot judge quality |
+| Text, image and category similarity | New items | Works before the first view | Can't judge quality |
 | Reserved slots for new items | New items | Simple and predictable | Some slots are wasted |
 | Bandit (tests more where it is unsure) | Both | Spends less on bad items | Harder to build, test and explain |
 
-**The trade-off is explore or exploit:** show what is known to work, or spend some views to learn. Never exploring looks better this week and leaves the system blind next month. Amazon’s authors argue that [when intent is unclear, discovery should be the goal](https://scispace.com/pdf/two-decades-of-recommender-systems-at-amazon-com-3q7ahl8aiw.pdf).
+Behind this is a choice known as explore or exploit. You can show what's known to work, or spend some views to learn something. If you never explore, this week looks better and next month you don't know anything about your new products. Amazon's authors argue that [when intent is unclear, discovery should be the goal](https://scispace.com/pdf/two-decades-of-recommender-systems-at-amazon-com-3q7ahl8aiw.pdf).
 
-**Business view.** Exploration is a budget, like marketing spend. Agree how many slots it gets, who pays in lost clicks, and what it should return. In finance, do not experiment with products that could harm the customer: explore only among suitable ones.
+It helps to treat exploration as a budget, a bit like marketing. Agree on how many slots it gets, who pays in lost clicks, and what it should bring back. In finance you'd only explore among products that are suitable, never with ones that could harm the customer.
 
-**How to test it:** report every metric separately for new users and new items. In offline tests, remove some items from training and see whether they can still be recommended.
+Report every metric separately for new users and new items. In an offline test you can remove some items from training and see if they still get recommended.
 
 **Decide:** design the first ten products a brand-new visitor sees, and say how many places go to new products.
 
 <details>
-<summary>What a strong answer covers</summary>
+<summary>What we'd expect in an answer</summary>
 
-Offer a console filter first, because a game for the wrong console is useless. Then mix bestsellers from clearly different genres, so each click teaches something. Reserve about one place in ten for new products, and avoid the first position for a first-time visitor, since that visit decides whether they return. Give the cost in lost orders and the signal that would raise or lower the share.
+Offer a console filter first, because a game for the wrong console is useless. Then mix bestsellers from clearly different genres, so each click teaches you something. Keep about one place in ten for new products, but not the first position for a first-time visitor, since that visit decides whether they come back. Say what it costs in lost orders and which signal would raise or lower the share.
 
 </details>
 
