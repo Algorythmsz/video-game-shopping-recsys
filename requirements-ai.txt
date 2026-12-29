@@ -1,0 +1,10 @@
+# The AI part, from week 3. The first exercises download a text model of about 0.5 GB.
+anthropic>=1.0
+pydantic>=2.7
+torch>=2.6
+transformers>=4.44
+sentence-transformers>=3.0
+pillow>=10
+fastapi>=0.120
+uvicorn>=0.35
+httpx>=0.27

@@ -1,0 +1,5 @@
+*
+!requirements-api.txt
+!src/gamerec/__init__.py
+!src/gamerec/api.py
+!artifacts/recommendations.jsonl

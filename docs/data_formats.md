@@ -1,0 +1,40 @@
+# Data formats: the contract between the two parts
+
+You work in separate areas and meet at these files. If one side is not ready, the other continues with invented data in the same format: `python scripts/make_sample_data.py`.
+
+IDs are strings. Times are whole milliseconds in UTC. "Before" always means strictly earlier.
+
+| File | Written by | Read by |
+|---|---|---|
+| `data/processed/products.parquet`, `reviews.parquet`, `image_links.parquet` | `scripts/prepare_data.py` | everybody |
+| `artifacts/product_text_vectors.npz` | AI tools, exercise 7-1 | Two-Tower, reordering 1 |
+| `artifacts/product_image_vectors.npz` | AI tools, exercise 2-9 | Two-Tower |
+| `artifacts/candidates/<period>/<name>.parquet` | recommender, 100 per user | ranking model |
+| `artifacts/eval_cases.parquet` | recommender, exercise 3-2 | taste text, comparison |
+| `artifacts/candidates_top20.parquet` | recommender, exercise 3-2 | reordering, comparison |
+| `artifacts/valid/` | recommender, exercise 3-2 | the same two files for **tuning** prompts and settings |
+| `artifacts/tastes.jsonl` | AI tools, exercise 7-4 | reordering, assistant |
+| `artifacts/recommendations.jsonl` | `scripts/export_recommendations.py` | the API |
+| `results/reordering/orders.jsonl` | together, exercise 7-5 | the comparison table |
+
+## Tables
+
+**products**, one row per product: `product_id`, `title`, `description`, `features` (empty text if missing), `categories` (list), `platforms` (list, empty if unknown), `price` (dollars, empty if unknown), `store`.
+
+**reviews**, one row per review: `review_id` (always the same for the same review), `user_id`, `product_id`, `rating`, `title`, `text`, `timestamp_ms`. It holds the reviews of all users for the products above.
+
+**eval_cases**, one row per user: `user_id`, `target_product_id` (the latest product the user liked in the period and had not rated before), `target_time_ms`, `history_end_ms`.
+
+**candidates_top20**, 20 rows per user: `user_id`, `product_id`, `rank` (1 to 20), `score`, `popularity` (number of ratings before `history_end_ms`, 0 for a new product). Nothing the user has rated before.
+
+**vector files**: `product_ids`, `vectors` (one row each, length 1), `model`.
+
+**tastes**, one JSON object per line: `user_id`, `history_end_ms`, `status` (`ok`, `too_few_reviews` or `failed`), `tastes` (a list of `text`, `polarity`, `review_id`, `quote`), `summary`, `model`, `prompt_version`.
+
+**orders**, one JSON object per user, method and run: `user_id`, `method` (`ranking`, `embedding`, `one_call` or `agent`), `shuffle_seed`, `product_ids` (the same 20 in a new order), `reasons`, `fallback`, `seconds`, `calls`, `input_tokens`, `output_tokens`, `usd`.
+
+## Three rules that keep the comparison fair
+
+1. **The same moment for everybody.** `history_end_ms` is the start of the period. Neither the recommender nor the taste text sees anything later. If the AI saw newer reviews, it would win by knowing more, not by understanding better.
+2. **No answers in the search.** When the agent looks up reviews during the comparison, it sees only reviews from before `target_time_ms`, and never the user's own review of the hidden product.
+3. **Tune on `artifacts/valid/`, test once.** The users there were not used to train the ranking model.

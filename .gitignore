@@ -1,0 +1,32 @@
+# Python
+.venv/
+__pycache__/
+.pytest_cache/
+.ipynb_checkpoints/
+
+# Data and models. The dataset states no licence, so never commit any of it.
+data/
+sample/
+artifacts/
+results/
+*.parquet
+*.npz
+*.jsonl
+!evals/ai/*.jsonl
+*.jsonl.gz
+*.csv
+*.csv.gz
+*.pt
+*.jpg
+*.png
+
+# Keys and personal settings
+.env
+.env.*
+*.pem
+*-key.json
+credentials.json
+
+.DS_Store
+.idea/
+.vscode/

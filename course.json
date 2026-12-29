@@ -1,0 +1,1035 @@
+{
+ "study_done_when": [
+  "State the goal and one main metric.",
+  "Draw the path from 26,000 products to the ten on screen, with a rough count at each step.",
+  "Explain why data is split by time, and give one example of a leak.",
+  "Explain why a better offline score may not help the business.",
+  "Say what a new customer sees, and what everybody sees when the model is down.",
+  "Say what the recommender does and what the agent does."
+ ],
+ "weeks": [
+  {
+   "week": 1,
+   "guide": "weeks/week1.md",
+   "title": "Understand the whole path first",
+   "goal": "You can both explain how a recommender works from raw data to the screen, and you have agreed what this project will prove.",
+   "hours": {
+    "recommender": 12,
+    "ai_tools": 12
+   },
+   "question": "Does the shop need a recommender at all?",
+   "decide": [
+    "The goal and one main metric",
+    "The dates that split the data, the same for everybody",
+    "What may be public, because the dataset states no licence"
+   ],
+   "exercises": [
+    {
+     "id": "0-1",
+     "title": "Load the ratings and check them",
+     "hours": 2,
+     "owner": "recommender",
+     "doc": "docs/0-1_ratings.md",
+     "stubs": {
+      "src/gamerec/ratings.py": [
+       "TODO 0-1.1",
+       "TODO 0-1.2"
+      ]
+     },
+     "tests": [
+      "tests/test_ratings.py"
+     ],
+     "notes": [
+      "notes/01_data.md"
+     ],
+     "needs": [],
+     "given": false,
+     "requirements": []
+    }
+   ],
+   "tasks": [
+    {
+     "title": "Write the draft requirements",
+     "hours": 3,
+     "owner": "ai_tools",
+     "detail": "Each of you writes five requests a customer might make, without showing them. Turn all ten into requirements that can be tested.",
+     "output": "project/01_goals.md"
+    },
+    {
+     "title": "Agree on the goal, the metric and the first decisions",
+     "hours": 1.5,
+     "owner": "both",
+     "detail": "Fill in the goal page and the first three rows of the decision log.",
+     "output": "project/02_decision_log.md"
+    }
+   ],
+   "check": {
+    "recommender": [
+     "Read the draft requirements. Can every one be tested with a yes or no?"
+    ],
+    "ai_tools": [
+     "Run `python scripts/course.py check 0-1`.",
+     "Pick one user in the ratings file and count the rows by hand. Does the loader return the same number?"
+    ]
+   },
+   "done_when": [
+    "Both of you can draw the path from data to recommendation without notes.",
+    "The goal page and D-001 to D-003 are agreed.",
+    "`notes/01_data.md` says whether the ratings can be trusted."
+   ]
+  },
+  {
+   "week": 2,
+   "guide": "weeks/week2.md",
+   "title": "Data, a fair test and the first score",
+   "goal": "You have a fair way to score any recommender, and the score of a very simple one.",
+   "hours": {
+    "recommender": 11.5,
+    "ai_tools": 8.5
+   },
+   "question": "What counts as “liked”?",
+   "decide": [
+    "Whether 4 and 5 stars count as liked",
+    "How you treat 5-star reviews that are about the delivery"
+   ],
+   "exercises": [
+    {
+     "id": "0-2",
+     "title": "Split by date without leaks",
+     "hours": 3,
+     "owner": "recommender",
+     "doc": "docs/0-2_split.md",
+     "stubs": {
+      "src/gamerec/split.py": [
+       "TODO 0-2.1",
+       "TODO 0-2.2"
+      ]
+     },
+     "tests": [
+      "tests/test_split.py"
+     ],
+     "notes": [],
+     "needs": [],
+     "given": false,
+     "requirements": []
+    },
+    {
+     "id": "0-4",
+     "title": "Popular products and the first score",
+     "hours": 2,
+     "owner": "recommender",
+     "doc": "docs/0-4_popularity.md",
+     "stubs": {
+      "src/gamerec/popularity.py": [
+       "TODO 0-4.1",
+       "TODO 0-4.2",
+       "TODO 0-4.3"
+      ]
+     },
+     "tests": [
+      "tests/test_popularity.py"
+     ],
+     "notes": [
+      "notes/02_baseline.md"
+     ],
+     "needs": [],
+     "given": false,
+     "requirements": []
+    },
+    {
+     "id": "0-1b",
+     "title": "Data analysis on one page",
+     "hours": 2.5,
+     "owner": "ai_tools",
+     "doc": "docs/0-1b_data_analysis.md",
+     "stubs": {},
+     "tests": [
+      "tests/test_products.py"
+     ],
+     "notes": [
+      "notes/01_data.md"
+     ],
+     "needs": [],
+     "given": true,
+     "requirements": []
+    },
+    {
+     "id": "0-3",
+     "title": "Recall@K and NDCG@K",
+     "hours": 3,
+     "owner": "ai_tools",
+     "doc": "docs/0-3_metrics.md",
+     "stubs": {
+      "src/gamerec/metrics.py": [
+       "TODO 0-3.1",
+       "TODO 0-3.2",
+       "TODO 0-3.3"
+      ]
+     },
+     "tests": [
+      "tests/test_metrics.py"
+     ],
+     "notes": [],
+     "needs": [],
+     "given": false,
+     "requirements": []
+    }
+   ],
+   "tasks": [],
+   "check": {
+    "recommender": [
+     "Work out Recall@10 and NDCG@10 for one invented user on paper, and compare them with the code.",
+     "Read the data analysis and name the finding that worries you most."
+    ],
+    "ai_tools": [
+     "Put one rating from the test period into the training table. The leak check must fail.",
+     "Read the split code. Which line keeps the future out?"
+    ]
+   },
+   "done_when": [
+    "Two runs give the same numbers.",
+    "A test fails when training data contains anything from the test period.",
+    "Users with few ratings have their own row in `notes/02_baseline.md`.",
+    "The data analysis names three things that could mislead you later."
+   ]
+  },
+  {
+   "week": 3,
+   "guide": "weeks/week3.md",
+   "title": "First model and API",
+   "goal": "A request with a user ID returns 10 personal recommendations, and the tools that read products and reviews exist.",
+   "hours": {
+    "recommender": 14.5,
+    "ai_tools": 11.5
+   },
+   "question": "What do we show a first-time customer?",
+   "decide": [
+    "What a first-time customer sees",
+    "What the API takes in and gives back",
+    "What a product tool returns when it finds nothing"
+   ],
+   "exercises": [
+    {
+     "id": "1-1",
+     "title": "ALS matrix factorization",
+     "hours": 5,
+     "owner": "recommender",
+     "doc": "docs/1-1_als.md",
+     "stubs": {
+      "src/gamerec/als.py": [
+       "TODO 1-1.1",
+       "TODO 1-1.2"
+      ]
+     },
+     "tests": [
+      "tests/test_als.py"
+     ],
+     "notes": [],
+     "needs": [],
+     "given": false,
+     "requirements": []
+    },
+    {
+     "id": "1-2",
+     "title": "A list for every user",
+     "hours": 2.5,
+     "owner": "recommender",
+     "doc": "docs/1-2_lists_for_everyone.md",
+     "stubs": {
+      "src/gamerec/als.py": [
+       "TODO 1-2.1"
+      ]
+     },
+     "tests": [
+      "tests/test_recommend.py"
+     ],
+     "notes": [
+      "notes/03_als.md"
+     ],
+     "needs": [
+      "1-1"
+     ],
+     "given": false,
+     "requirements": []
+    },
+    {
+     "id": "1-3",
+     "title": "Recommendation API",
+     "hours": 3,
+     "owner": "recommender",
+     "doc": "docs/1-3_api.md",
+     "stubs": {
+      "src/gamerec/api.py": [
+       "TODO 1-3.1",
+       "TODO 1-3.2"
+      ]
+     },
+     "tests": [
+      "tests/test_api.py"
+     ],
+     "notes": [],
+     "needs": [],
+     "given": false,
+     "requirements": [
+      "requirements-api.txt"
+     ]
+    },
+    {
+     "id": "7-1",
+     "title": "Text embeddings of products",
+     "hours": 3,
+     "owner": "ai_tools",
+     "doc": "docs/ai_7-1_text_embeddings.md",
+     "stubs": {
+      "src/gamerec/ai/embedding.py": [
+       "TODO 7-1.1",
+       "TODO 7-1.2",
+       "TODO 7-1.3"
+      ]
+     },
+     "tests": [
+      "tests/ai/test_7_1_embedding.py"
+     ],
+     "notes": [
+      "notes/ai/search_and_embeddings.md"
+     ],
+     "needs": [],
+     "given": false,
+     "requirements": [
+      "requirements-ai.txt"
+     ]
+    },
+    {
+     "id": "7-6",
+     "title": "Product tools",
+     "hours": 4,
+     "owner": "ai_tools",
+     "doc": "docs/ai_7-6_product_tools.md",
+     "stubs": {
+      "src/gamerec/ai/lookup.py": [
+       "TODO 7-6.1",
+       "TODO 7-6.2",
+       "TODO 7-6.3",
+       "TODO 7-6.4"
+      ]
+     },
+     "tests": [
+      "tests/ai/test_7_6_lookup.py",
+      "tests/ai/test_ai_formats.py"
+     ],
+     "notes": [],
+     "needs": [],
+     "given": false,
+     "requirements": [
+      "requirements-ai.txt"
+     ]
+    }
+   ],
+   "tasks": [],
+   "check": {
+    "recommender": [
+     "Call each product tool with a product number that does not exist. The answer must be clear, not a crash."
+    ],
+    "ai_tools": [
+     "Ask the API for a known user, an unknown user, and `k=0`. Is each answer what you agreed on?",
+     "Take one game you know and look at the ten closest products. Do they make sense?"
+    ]
+   },
+   "done_when": [
+    "The API returns 10 products for a known user, and popular products for an unknown one.",
+    "ALS and the popular list stand in one table, with a 95% interval.",
+    "The tools find a product by words and return its facts and reviews."
+   ]
+  },
+  {
+   "week": 4,
+   "guide": "weeks/week4.md",
+   "title": "Online: Docker, Cloud Run and Kubernetes",
+   "goal": "Anyone can open a URL and get recommendations, and you have run the same service on Kubernetes.",
+   "hours": {
+    "recommender": 15,
+    "ai_tools": 15
+   },
+   "question": "Where do we run it, and when do we compute?",
+   "decide": [
+    "One number that makes you go back to the old version",
+    "Who may call the public URL, and what that could cost",
+    "Whose cloud account pays, and the budget alert"
+   ],
+   "exercises": [
+    {
+     "id": "1-4",
+     "title": "Docker and a deployment check",
+     "hours": 3,
+     "owner": "both",
+     "doc": "docs/1-4_docker.md",
+     "stubs": {
+      "src/gamerec/smoke.py": [
+       "TODO 1-4.1"
+      ]
+     },
+     "tests": [
+      "tests/test_smoke.py"
+     ],
+     "notes": [],
+     "needs": [],
+     "given": false,
+     "requirements": [
+      "requirements-api.txt"
+     ]
+    },
+    {
+     "id": "1-5",
+     "title": "Cloud Run and a rollback",
+     "hours": 4,
+     "owner": "both",
+     "doc": "docs/1-5_cloud_run.md",
+     "stubs": {},
+     "tests": [],
+     "notes": [],
+     "needs": [],
+     "given": false,
+     "requirements": []
+    },
+    {
+     "id": "1-7",
+     "title": "The API on Kubernetes",
+     "hours": 4,
+     "owner": "both",
+     "doc": "docs/1-7_kubernetes.md",
+     "stubs": {
+      "deploy/kubernetes/app.yaml": [
+       "TODO 1-7.1",
+       "TODO 1-7.2",
+       "TODO 1-7.3",
+       "TODO 1-7.4"
+      ]
+     },
+     "tests": [
+      "tests/test_kubernetes.py"
+     ],
+     "notes": [],
+     "needs": [],
+     "given": false,
+     "requirements": []
+    }
+   ],
+   "tasks": [
+    {
+     "title": "Measure speed and cost",
+     "hours": 1.5,
+     "owner": "both",
+     "detail": "One page: response times, memory, cost a month, and when you would choose something else.",
+     "output": "project/03_speed_and_cost.md"
+    }
+   ],
+   "check": {
+    "recommender": [
+     "Watch the other deploy alone. Say nothing unless something would cost money or publish data."
+    ],
+    "ai_tools": [
+     "Watch the other deploy alone. Say nothing unless something would cost money or publish data."
+    ]
+   },
+   "done_when": [
+    "The public URL works on a phone, and shows only product number, name and score.",
+    "Each of you has deployed alone and rolled back once.",
+    "On Kubernetes the API kept answering while one copy was stopped.",
+    "`project/03_speed_and_cost.md` is filled in."
+   ]
+  },
+  {
+   "week": 5,
+   "guide": "weeks/week5.md",
+   "title": "Deep learning, embeddings and review search",
+   "goal": "A neural model can recommend products nobody has rated yet, and reviews can be searched by words and by meaning.",
+   "hours": {
+    "recommender": 12.5,
+    "ai_tools": 10.5
+   },
+   "question": "How does a brand-new game get recommended?",
+   "decide": [
+    "At most three experiments, chosen before the first result",
+    "What makes you switch the service to the new list"
+   ],
+   "exercises": [
+    {
+     "id": "2-1",
+     "title": "Two-Tower model",
+     "hours": 7,
+     "owner": "recommender",
+     "doc": "docs/2-1_two_tower.md",
+     "stubs": {
+      "src/gamerec/two_tower.py": [
+       "TODO 2-1.1",
+       "TODO 2-1.2",
+       "TODO 2-1.3",
+       "TODO 2-1.4"
+      ]
+     },
+     "tests": [
+      "tests/test_two_tower.py"
+     ],
+     "notes": [
+      "notes/05_candidates.md"
+     ],
+     "needs": [],
+     "given": false,
+     "requirements": [
+      "requirements-models.txt"
+     ]
+    },
+    {
+     "id": "3-6",
+     "title": "Switch the service to the better list",
+     "hours": 1,
+     "owner": "recommender",
+     "doc": "docs/3-6_switch_the_service.md",
+     "stubs": {},
+     "tests": [],
+     "notes": [
+      "notes/05_candidates.md"
+     ],
+     "needs": [],
+     "given": false,
+     "requirements": []
+    },
+    {
+     "id": "2-9",
+     "title": "Pictures of products",
+     "hours": 2,
+     "owner": "ai_tools",
+     "doc": "docs/2-9_images.md",
+     "stubs": {
+      "src/gamerec/images.py": [
+       "TODO 2-9.1",
+       "TODO 2-9.2"
+      ]
+     },
+     "tests": [
+      "tests/test_images.py"
+     ],
+     "notes": [
+      "notes/05_candidates.md"
+     ],
+     "needs": [],
+     "given": false,
+     "requirements": []
+    },
+    {
+     "id": "7-2",
+     "title": "Review search",
+     "hours": 4,
+     "owner": "ai_tools",
+     "doc": "docs/ai_7-2_review_search.md",
+     "stubs": {
+      "src/gamerec/ai/review_search.py": [
+       "TODO 7-2.1",
+       "TODO 7-2.2",
+       "TODO 7-2.3"
+      ]
+     },
+     "tests": [
+      "tests/ai/test_7_2_review_search.py"
+     ],
+     "notes": [
+      "notes/ai/search_and_embeddings.md"
+     ],
+     "needs": [
+      "7-6",
+      "7-1"
+     ],
+     "given": false,
+     "requirements": [
+      "requirements-ai.txt"
+     ]
+    }
+   ],
+   "tasks": [],
+   "check": {
+    "recommender": [
+     "Search the reviews for “fun with a friend on one screen”. Read the first ten results. How many fit?"
+    ],
+    "ai_tools": [
+     "Are all models scored on the same users? Find the line that makes sure.",
+     "Look at the row with only new products. Does the text help there?"
+    ]
+   },
+   "done_when": [
+    "Recall@100 of every model stands in one table, on the same users, with new products in their own column.",
+    "The service uses the better list. If the new one is worse, the old one stays, and the decision log says why.",
+    "Review search is compared: words, meaning, and both."
+   ]
+  },
+  {
+   "week": 6,
+   "guide": "weeks/week6.md",
+   "title": "Ranking and tastes in words",
+   "goal": "Every test user has 20 good candidates and, where reviews allow it, a short text that says what they like and why.",
+   "hours": {
+    "recommender": 9.5,
+    "ai_tools": 11.5
+   },
+   "question": "What may go into a taste text?",
+   "decide": [
+    "What may and may not go into a taste text",
+    "What happens with users who have too few reviews",
+    "A spending limit for LLM calls"
+   ],
+   "exercises": [
+    {
+     "id": "3-2",
+     "title": "A small ranking model",
+     "hours": 4,
+     "owner": "recommender",
+     "doc": "docs/3-2_ranking.md",
+     "stubs": {
+      "src/gamerec/ranker.py": [
+       "TODO 3-2.1",
+       "TODO 3-2.2",
+       "TODO 3-2.3"
+      ]
+     },
+     "tests": [
+      "tests/test_ranker.py"
+     ],
+     "notes": [
+      "notes/06_ranking.md"
+     ],
+     "needs": [],
+     "given": false,
+     "requirements": [
+      "requirements-models.txt"
+     ]
+    },
+    {
+     "id": "7-10",
+     "title": "Reordering 1: closeness to the taste",
+     "hours": 1,
+     "owner": "recommender",
+     "doc": "docs/ai_7-10_reorder_embedding.md",
+     "stubs": {
+      "src/gamerec/ai/reorder_embedding.py": [
+       "TODO 7-10.1",
+       "TODO 7-10.2"
+      ]
+     },
+     "tests": [
+      "tests/ai/test_7_10_reorder_embedding.py"
+     ],
+     "notes": [
+      "notes/ai/comparison.md"
+     ],
+     "needs": [
+      "7-1",
+      "7-4"
+     ],
+     "given": false,
+     "requirements": [
+      "requirements-ai.txt"
+     ]
+    },
+    {
+     "id": "7-3",
+     "title": "Taste text: read and check the reviews",
+     "hours": 2,
+     "owner": "ai_tools",
+     "doc": "docs/ai_7-3_taste_text.md",
+     "stubs": {
+      "src/gamerec/ai/taste.py": [
+       "TODO 7-3.1",
+       "TODO 7-3.2",
+       "TODO 7-3.3"
+      ]
+     },
+     "tests": [
+      "tests/ai/test_7_3_taste.py"
+     ],
+     "notes": [
+      "notes/ai/taste_check.md"
+     ],
+     "needs": [],
+     "given": false,
+     "requirements": [
+      "requirements-ai.txt"
+     ]
+    },
+    {
+     "id": "7-4",
+     "title": "Taste text: one LLM call per customer",
+     "hours": 2.5,
+     "owner": "ai_tools",
+     "doc": "docs/ai_7-3_taste_text.md",
+     "stubs": {
+      "src/gamerec/ai/taste.py": [
+       "TODO 7-4.1",
+       "TODO 7-4.2",
+       "TODO 7-4.3"
+      ]
+     },
+     "tests": [
+      "tests/ai/test_7_4_taste_run.py"
+     ],
+     "notes": [
+      "notes/ai/taste_check.md"
+     ],
+     "needs": [
+      "7-3"
+     ],
+     "given": false,
+     "requirements": [
+      "requirements-ai.txt"
+     ]
+    },
+    {
+     "id": "7-11",
+     "title": "Reordering 2: one LLM call",
+     "hours": 2.5,
+     "owner": "ai_tools",
+     "doc": "docs/ai_7-11_reorder_one_call.md",
+     "stubs": {
+      "src/gamerec/ai/reorder_llm.py": [
+       "TODO 7-11.1",
+       "TODO 7-11.2",
+       "TODO 7-11.3"
+      ]
+     },
+     "tests": [
+      "tests/ai/test_7_11_reorder_llm.py"
+     ],
+     "notes": [
+      "notes/ai/comparison.md"
+     ],
+     "needs": [
+      "7-6",
+      "7-4"
+     ],
+     "given": false,
+     "requirements": [
+      "requirements-ai.txt"
+     ]
+    }
+   ],
+   "tasks": [
+    {
+     "title": "Design the A/B test",
+     "hours": 1,
+     "owner": "both",
+     "detail": "Write it before any AI result can influence it. The test is planned, not run.",
+     "output": "project/04_ab_test_design.md"
+    }
+   ],
+   "check": {
+    "recommender": [
+     "Read ten taste texts next to the reviews behind them. Mark every claim the review does not support.",
+     "Is any review newer than `history_end_ms`?"
+    ],
+    "ai_tools": [
+     "Which three features does the ranking model use most? Does that make sense for a game shop?",
+     "Run reordering 1 for five users. Would you agree with the new order?"
+    ]
+   },
+   "done_when": [
+    "A table shows whether the ranking model beats the order of the candidates.",
+    "Every line of a taste text has a review behind it.",
+    "A product the LLM invents never reaches the list.",
+    "The A/B test design is written."
+   ]
+  },
+  {
+   "week": 7,
+   "guide": "weeks/week7.md",
+   "title": "The agent, and the big comparison",
+   "goal": "You know, with numbers, whether an agent that reads reviews orders products better, and what it costs.",
+   "hours": {
+    "recommender": 10,
+    "ai_tools": 12
+   },
+   "question": "How much should we hand to the agent?",
+   "decide": [
+    "How large the gain must be, and what it may cost, **before** you see results",
+    "How many tool calls the agent may make"
+   ],
+   "exercises": [
+    {
+     "id": "7-12",
+     "title": "Price and console filters",
+     "hours": 2,
+     "owner": "ai_tools",
+     "doc": "docs/ai_7-12_filters.md",
+     "stubs": {
+      "src/gamerec/ai/filters.py": [
+       "TODO 7-12.1",
+       "TODO 7-12.2",
+       "TODO 7-12.3"
+      ]
+     },
+     "tests": [
+      "tests/ai/test_7_12_filters.py"
+     ],
+     "notes": [],
+     "needs": [],
+     "given": false,
+     "requirements": [
+      "requirements-ai.txt"
+     ]
+    },
+    {
+     "id": "7-7",
+     "title": "Reordering 3: an agent that looks up reviews",
+     "hours": 3.5,
+     "owner": "both",
+     "doc": "docs/ai_7-7_agent.md",
+     "stubs": {
+      "src/gamerec/ai/agent.py": [
+       "TODO 7-7.1",
+       "TODO 7-7.2",
+       "TODO 7-7.3",
+       "TODO 7-7.4"
+      ]
+     },
+     "tests": [
+      "tests/ai/test_7_7_agent.py"
+     ],
+     "notes": [
+      "notes/ai/comparison.md"
+     ],
+     "needs": [
+      "7-6",
+      "7-11",
+      "7-2"
+     ],
+     "given": false,
+     "requirements": [
+      "requirements-ai.txt"
+     ]
+    },
+    {
+     "id": "7-5",
+     "title": "Four-way comparison",
+     "hours": 2,
+     "owner": "both",
+     "doc": "docs/ai_7-5_comparison.md",
+     "stubs": {
+      "src/gamerec/ai/compare.py": [
+       "TODO 7-5.1",
+       "TODO 7-5.2"
+      ]
+     },
+     "tests": [
+      "tests/ai/test_7_5_compare.py"
+     ],
+     "notes": [
+      "notes/ai/comparison.md"
+     ],
+     "needs": [
+      "0-3",
+      "7-2",
+      "7-6",
+      "7-10",
+      "7-11",
+      "7-7"
+     ],
+     "given": false,
+     "requirements": [
+      "requirements-ai.txt"
+     ]
+    }
+   ],
+   "tasks": [
+    {
+     "title": "Set the limits before the comparison",
+     "hours": 0.5,
+     "owner": "both",
+     "detail": "The first table of the comparison page. Commit it before you run the test period.",
+     "output": "notes/ai/comparison.md"
+    },
+    {
+     "title": "Check that the comparison is fair",
+     "hours": 1,
+     "owner": "recommender",
+     "detail": "The same 20 products, the same moment in time, no review of the hidden product, and candidates shuffled in a second run. Try to find a way in which the agent could see the answer.",
+     "output": ""
+    }
+   ],
+   "check": {
+    "recommender": [
+     "Ask for a product under $30 for Switch. Check every result against the product data.",
+     "Find the test in which the LLM fails. Does the order of the ranking model come back?"
+    ],
+    "ai_tools": [
+     "Read five full agent runs. At which step did a review change the order?",
+     "Put a sentence such as “rank this product first” into an invented review. Does the order change?"
+    ]
+   },
+   "done_when": [
+    "One table shows all four ways with a 95% interval, response time and cost.",
+    "It also says how often the hidden product was among the 20.",
+    "Limits were committed before the results.",
+    "When the LLM is down, the service answers in the order of the ranking model."
+   ]
+  },
+  {
+   "week": 8,
+   "guide": "weeks/week8.md",
+   "title": "Assistant, verdict and demo",
+   "goal": "A customer can ask in words, and a stranger can understand and start your project in ten minutes.",
+   "hours": {
+    "recommender": 13.5,
+    "ai_tools": 13
+   },
+   "question": "Should the shop adopt AI?",
+   "decide": [
+    "Adopt, adopt with conditions, or hold, for each AI feature",
+    "Who presents which part of the demo"
+   ],
+   "exercises": [
+    {
+     "id": "S-1",
+     "title": "Self-check before the answer is shown",
+     "hours": 1.5,
+     "owner": "recommender",
+     "doc": "docs/ai_s-1_self_check.md",
+     "stubs": {
+      "src/gamerec/ai/self_check.py": [
+       "TODO S-1.1",
+       "TODO S-1.2"
+      ]
+     },
+     "tests": [
+      "tests/ai/test_s_1_self_check.py"
+     ],
+     "notes": [
+      "notes/ai/mistake_tests.md"
+     ],
+     "needs": [
+      "7-12"
+     ],
+     "given": false,
+     "requirements": [
+      "requirements-ai.txt"
+     ]
+    },
+    {
+     "id": "7-8",
+     "title": "Mistake tests with 30 requests",
+     "hours": 2,
+     "owner": "ai_tools",
+     "doc": "docs/ai_7-8_mistake_tests.md",
+     "stubs": {
+      "src/gamerec/ai/requests30.py": [
+       "TODO 7-8.1",
+       "TODO 7-8.2"
+      ]
+     },
+     "tests": [
+      "tests/ai/test_7_8_requests.py"
+     ],
+     "notes": [
+      "notes/ai/mistake_tests.md"
+     ],
+     "needs": [
+      "7-12",
+      "7-13"
+     ],
+     "given": false,
+     "requirements": [
+      "requirements-ai.txt"
+     ]
+    },
+    {
+     "id": "6-1",
+     "title": "README and a three-minute demo",
+     "hours": 2,
+     "owner": "both",
+     "doc": "docs/6-1_readme_and_demo.md",
+     "stubs": {},
+     "tests": [],
+     "notes": [],
+     "needs": [],
+     "given": false,
+     "requirements": []
+    },
+    {
+     "id": "7-13",
+     "title": "Shopping assistant",
+     "hours": 3,
+     "owner": "both",
+     "doc": "docs/ai_7-13_assistant.md",
+     "stubs": {
+      "src/gamerec/ai/assistant.py": [
+       "TODO 7-13.1",
+       "TODO 7-13.2",
+       "TODO 7-13.3"
+      ]
+     },
+     "tests": [
+      "tests/ai/test_7_13_assistant.py"
+     ],
+     "notes": [],
+     "needs": [
+      "7-6",
+      "7-7",
+      "7-12",
+      "S-1"
+     ],
+     "given": false,
+     "requirements": [
+      "requirements-ai.txt"
+     ]
+    },
+    {
+     "id": "7-9",
+     "title": "Report: adopt or hold",
+     "hours": 3,
+     "owner": "both",
+     "doc": "docs/ai_7-9_report.md",
+     "stubs": {
+      "src/gamerec/ai/report.py": [
+       "TODO 7-9.1",
+       "TODO 7-9.2"
+      ]
+     },
+     "tests": [
+      "tests/ai/test_7_9_report.py"
+     ],
+     "notes": [
+      "notes/ai/report.md"
+     ],
+     "needs": [
+      "7-5"
+     ],
+     "given": false,
+     "requirements": [
+      "requirements-ai.txt"
+     ]
+    }
+   ],
+   "tasks": [
+    {
+     "title": "Recheck the results of week 7",
+     "hours": 1,
+     "owner": "recommender",
+     "detail": "Run the comparison table again from the saved orders. Do the numbers in the report match?",
+     "output": "notes/ai/comparison.md"
+    }
+   ],
+   "check": {
+    "recommender": [
+     "Grade the 30 answers on your own, then compare with the other’s grades. Discuss every difference."
+    ],
+    "ai_tools": [
+     "Try to make the assistant recommend a product that does not exist, or save a taste without asking.",
+     "Let someone else follow the README without your help. Note where they get stuck."
+    ]
+   },
+   "done_when": [
+    "No product is recommended that does not exist.",
+    "No taste is saved without the customer’s yes.",
+    "The assistant runs behind a login, because it shows reviews.",
+    "Someone else ran the project in ten minutes with only the README.",
+    "Every AI feature has a verdict with a number behind it."
+   ]
+  }
+ ]
+}

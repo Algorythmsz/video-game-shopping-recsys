@@ -1,0 +1,3 @@
+# From week 3: the recommendation API. The Docker image installs only this file.
+fastapi>=0.120
+uvicorn>=0.35

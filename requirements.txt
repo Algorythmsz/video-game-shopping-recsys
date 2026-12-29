@@ -1,0 +1,9 @@
+# Weeks 1 to 4: data, first models and tests
+numpy>=2.1
+scipy>=1.14
+pandas>=2.2
+pyarrow>=18
+pytest>=8
+# Used by the tests of the API and of the Kubernetes file
+httpx2>=2
+pyyaml>=6

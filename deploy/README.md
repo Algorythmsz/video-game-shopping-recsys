@@ -1,0 +1,19 @@
+# Running the service: `deploy/`
+
+```mermaid
+flowchart LR
+    f[(recommendations.jsonl)] --> image[Image game-recs]
+    api[api.py] --> image
+    image --> laptop[Your laptop]
+    image --> run[Cloud Run: public]
+    image --> kind[kind: Kubernetes lab]
+```
+
+| File | What it does | Written by |
+|---|---|---|
+| [`Dockerfile`](Dockerfile) | Builds the image from the API and one recommendation file | Given |
+| [`Dockerfile.dockerignore`](Dockerfile.dockerignore) | Lets only four files into the image, so no reviews or keys can slip in | Given |
+| [`kubernetes/app.yaml`](kubernetes/app.yaml) | How the API runs on Kubernetes: copies, health checks, memory, address | Together (1-7) |
+| [`kubernetes/kind.yaml`](kubernetes/kind.yaml) | The local cluster | Given |
+
+Guides: [Docker](../docs/1-4_docker.md), [Cloud Run](../docs/1-5_cloud_run.md), [Kubernetes](../docs/1-7_kubernetes.md).

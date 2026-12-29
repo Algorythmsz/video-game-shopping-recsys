@@ -1,0 +1,8 @@
+# A Kubernetes cluster inside Docker, on your own computer. (Provided)
+kind: Cluster
+apiVersion: kind.x-k8s.io/v1alpha4
+name: games
+nodes:
+  - role: control-plane
+    extraPortMappings:  # port 8080 of your computer leads to node port 30080 of the cluster
+      - { containerPort: 30080, hostPort: 8080, listenAddress: "127.0.0.1" }
