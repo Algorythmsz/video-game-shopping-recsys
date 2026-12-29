@@ -1,7 +1,6 @@
-"""The data that the recommender part and the AI part exchange. This is finished code.
+"""The data the two parts exchange. (given)
 
-Both owners work against these shapes. If the other part is not ready, `scripts/make_sample_data.py`
-writes invented files in the same format.
+If the other part isn't ready, `scripts/make_sample_data.py` writes made-up files in the same format.
 """
 
 import json
@@ -42,12 +41,12 @@ class Review:
 
 @dataclass(frozen=True)
 class EvalCase:
-    """One test user. The target is the product they liked later, which every method tries to place high."""
+    """One test user. The target is a product they liked later, and every method tries to put it near the top."""
 
     user_id: str
     target_product_id: str
     target_time_ms: int
-    history_end_ms: int  # the recommender and the taste text both use only what came before this
+    history_end_ms: int  # the recommender and the taste text only use what came before this
 
 
 @dataclass(frozen=True)
@@ -82,7 +81,7 @@ class Ordering:
     method: str  # "ranking", "embedding", "one_call" or "agent"
     product_ids: tuple[str, ...]
     reasons: Mapping[str, Reason] = field(default_factory=dict)
-    fallback: str | None = None  # why the ranking order was returned instead
+    fallback: str | None = None  # why we returned the ranking order
     shuffle_seed: int | None = None
     seconds: float = 0.0
     calls: int = 0
@@ -113,7 +112,7 @@ def load_products(path: str | Path) -> dict[str, Product]:
 
 
 class ReviewStore:
-    """Reviews by product and by user. It does not hide anything: see visible_reviews in lookup.py."""
+    """Reviews by product and by user. It doesn't hide anything, visible_reviews in lookup.py does that."""
 
     def __init__(self, reviews: Iterable[Review]):
         self.by_id: dict[str, Review] = {}
@@ -137,7 +136,7 @@ def load_reviews(
     user_ids: Iterable[str] = (),
     newest_per_product: int | None = None,
 ) -> ReviewStore:
-    """Read only the reviews of these products or by these users. All of them would fill the memory."""
+    """Only the reviews of these products or by these users. All of them would fill the memory."""
     wanted = {"product_id": set(product_ids), "user_id": set(user_ids)}
     filters = [[(column, "in", values)] for column, values in wanted.items() if values]
     if not filters:
@@ -165,7 +164,7 @@ def load_cases(path: str | Path) -> dict[str, EvalCase]:
 
 
 def check_candidates(frame: pd.DataFrame) -> pd.DataFrame:
-    """Raise ValueError if the hand-over from the ranking model breaks the agreed format."""
+    """Raise ValueError if the files from the ranking model don't have the format we agreed on."""
     if frame.duplicated(["user_id", "product_id"]).any():
         raise ValueError("a user has the same candidate twice")
     ranks = frame.groupby("user_id")["rank"].agg(lambda r: sorted(r) == list(range(1, N_CANDIDATES + 1)))
@@ -181,13 +180,13 @@ def load_candidates(path: str | Path) -> dict[str, list[str]]:
 
 
 def load_popularity(path: str | Path) -> dict[str, int]:
-    """product_id -> number of training reviews. For the bias check only. Never show it to an LLM."""
+    """product_id -> number of training reviews. Only for the bias check, never show it to an LLM."""
     frame = pd.read_parquet(path, columns=["product_id", "popularity"]).drop_duplicates("product_id")
     return dict(zip(frame["product_id"], frame["popularity"].astype(int)))
 
 
 def save_vectors(path: str | Path, ids: list[str], vectors: np.ndarray, model: str, key: str = "product_ids") -> None:
-    """Write the file format that gamerec.images.load_vectors and the Two-Tower model read too."""
+    """Same file format that gamerec.images.load_vectors and Two-Tower read."""
     Path(path).parent.mkdir(parents=True, exist_ok=True)
     np.savez_compressed(path, **{key: np.array(ids, dtype=str)}, vectors=vectors.astype(np.float32), model=model)
 

@@ -19,7 +19,7 @@ Talk about the format before anybody writes code, because the assistant reads th
 
 We mark where the list came from because otherwise nobody notices when the model stops working. Everybody gets popular products and it all looks fine.
 
-There's only the number, the name and the score in it because this URL is public and the dataset has no licence. Reviews and pictures wait until week 8, behind a login.
+There's only the number, the name and the score in it because this URL is public and the dataset has no license. Reviews and pictures wait until week 8, behind a login.
 
 ## Where do the lists come from?
 

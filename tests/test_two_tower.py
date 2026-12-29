@@ -14,7 +14,7 @@ def model():
 
 
 def test_history_has_only_earlier_likes():
-    """Shows how the finished code behaves. Passes from the start."""
+    """Tests code that's already there, so it passes from the start."""
     users = np.array([1, 1, 2, 1, 1])
     items = np.array([3, 4, 5, 6, 7])
     times = np.array([10, 20, 20, 30, 30])
@@ -54,7 +54,7 @@ def test_loss_matches_hand_calculation():
 
 
 def test_a_new_product_is_described_by_its_content():
-    """How the finished code behaves. Index 0 means the product has no ID vector, so only its content counts."""
+    """Index 0 means the product has no ID vector, so only its content counts. This code is already there."""
     torch.manual_seed(0)
     model = TwoTower(n_users=5, n_items=9, dim=8, hidden=16, content_dim=3)
     got = model.item_vectors(torch.tensor([0, 0, 4]), torch.tensor([[1.0, 0, 0], [0, 1.0, 0], [1.0, 0, 0]]))
@@ -63,7 +63,7 @@ def test_a_new_product_is_described_by_its_content():
 
 
 def test_training_learns_two_taste_groups():
-    """A small world where odd users like odd products and even users like even products."""
+    """Odd users like odd products and even users like even ones. Can it learn that?"""
     torch.manual_seed(0)
     rng = np.random.default_rng(0)
     model = TwoTower(n_users=20, n_items=40, dim=16, hidden=32)

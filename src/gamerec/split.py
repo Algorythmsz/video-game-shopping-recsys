@@ -1,8 +1,8 @@
-"""Exercise 0-2. Cut the data at two moments, the same for every user."""
+"""0-2: cut the data at two dates, the same for every user."""
 
 import pandas as pd
 
-# The official cut-offs of the dataset, in milliseconds (UTC).
+# The dataset's own cut-off dates, in milliseconds (UTC).
 VALID_START = 1628643414042  # 2021-08-11
 TEST_START = 1658002729837  # 2022-07-16
 
@@ -15,15 +15,15 @@ def split_by_time(
     - train: timestamp_ms before valid_start
     - valid: from valid_start on, before test_start
     - test: from test_start on
-    - Raise ValueError if valid_start is not before test_start.
+    - Raise ValueError if valid_start isn't before test_start.
     """
     raise NotImplementedError  # TODO 0-2.1
 
 
 def check_no_leakage(earlier: pd.DataFrame, later: pd.DataFrame) -> None:
-    """Check that every rating in earlier was written before every rating in later.
+    """Make sure every rating in earlier was written before every rating in later.
 
-    - Raise ValueError if they overlap. The same millisecond counts as overlap.
-    - Also raise ValueError if either side is empty. Empty data has not been checked.
+    - Raise ValueError if they overlap. The same millisecond is an overlap.
+    - Also raise ValueError if one side is empty, because then we haven't checked anything.
     """
     raise NotImplementedError  # TODO 0-2.2

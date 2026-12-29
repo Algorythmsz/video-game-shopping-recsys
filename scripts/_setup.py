@@ -1,4 +1,4 @@
-"""Lets the scripts find the package in src/ without installing it. Import it first. (Provided)"""
+"""Import this first, so the scripts find the package in src/ without installing it. (given)"""
 
 import sys
 from pathlib import Path

@@ -1,12 +1,12 @@
-"""Run the orderings and compare them (exercises 7-5, 7-7, 7-10 and 7-11).
+"""Run the orderings and compare them (7-5, 7-7, 7-10 and 7-11).
 
     python scripts/ai_compare.py run --method embedding --users 50
     python scripts/ai_compare.py run --method one_call --users 50 --shuffle 1    # for the bias check
     python scripts/ai_compare.py table
     python scripts/ai_compare.py sheet --users 20       # orders with reasons, without the method names
 
-Choose prompts and settings with the default --period valid. Run --period test once, at the end.
-Finished users are saved and skipped, so a run that stops can be started again.
+Choose prompts and settings with the default --period valid, and run --period test once, at the end.
+It saves finished users and skips them next time, so if a run stops you can just start it again.
 """
 
 import json
@@ -73,7 +73,7 @@ def main():
         elif args.method == "embedding":
             vectors, model = load_vectors(paths.TEXT_VECTORS)
             embed = get_embed("query", model)
-            embed(["warm up"])  # loading the model must not count as the time of the first user
+            embed(["warm up"])  # so the first user doesn't pay for loading the model
 
             def order_one(user_id, meter):
                 return order_with_embeddings(tastes[user_id], candidates[user_id], vectors, embed)

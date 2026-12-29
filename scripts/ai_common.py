@@ -1,4 +1,4 @@
-"""Paths and loading shared by the ai_ scripts. (Provided)"""
+"""Paths and loading shared by the ai_ scripts. (given)"""
 
 import argparse
 import sys
@@ -12,9 +12,9 @@ from gamerec import paths
 
 @dataclass(frozen=True)
 class Files:
-    """The files of one period. GAMEREC_HOME=sample switches everything to the invented data."""
+    """The files of one period. GAMEREC_HOME=sample switches everything to the made-up shop."""
 
-    period: str  # "valid" for choosing prompts and settings, "test" for the one final run
+    period: str  # "valid" to choose prompts and settings, "test" for the one final run
 
     @property
     def folder(self) -> Path:
@@ -60,7 +60,7 @@ def files_of(args) -> Files:
 
 
 def need_handover(files: Files) -> None:
-    """The two files from the recommender part (exercise 3-2)."""
+    """The two files from the recommender part (3-2)."""
     for path in (files.cases, files.candidates):
         need(path, f"Run scripts/rank_candidates.py --period {files.period} (exercise 3-2) first.")
 
@@ -89,7 +89,7 @@ def get_llm(fake: bool, model: str | None = None):
 
 
 def get_embed(kind: str, model_name: str | None = None):
-    """The embedding to use. A vector file remembers its model, and queries must use the same one."""
+    """Which embedding to use. The vector file remembers its model, and queries need the same one."""
     from gamerec.ai.embedding import E5_MODEL, embed_with_hash, load_e5
 
     if model_name == "hash":

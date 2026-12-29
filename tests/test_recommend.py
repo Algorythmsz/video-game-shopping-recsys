@@ -54,7 +54,7 @@ def test_scores_are_computed_in_batches():
 
 
 def test_learns_two_taste_groups():
-    # Users 0 to 9 like products 0 to 9, users 10 to 19 like products 10 to 19. Each has one of them left to discover.
+    # Users 0 to 9 like products 0 to 9, users 10 to 19 like products 10 to 19. Each of them has one left to discover.
     rows = [
         (f"AE{u:02d}", f"B{i:02d}", 5, 0)
         for u in range(20)

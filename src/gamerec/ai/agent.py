@@ -1,4 +1,4 @@
-"""Exercise 7-7. The agent loop, and reordering 3: an agent that looks things up in reviews before it decides."""
+"""7-7: the agent loop, and reordering 3, an agent that looks things up in reviews before it decides."""
 
 import json
 import logging
@@ -20,7 +20,7 @@ class AgentStopped(Exception):
 
 
 class ToolError(Exception):
-    """The tool cannot do what the LLM asked. The message goes back to the LLM, so say what to do instead."""
+    """The tool can't do what the LLM asked. The LLM gets to read the message, so say what it should do."""
 
 
 @dataclass(frozen=True)
@@ -31,7 +31,7 @@ class Tool:
     run: Callable[[BaseModel], dict]
 
     def spec(self) -> dict:
-        """The form the API expects. This is finished code."""
+        """The form the API wants. (given)"""
         schema = self.arguments.model_json_schema()
         return {"name": self.name, "description": self.description, "input_schema": schema}
 
@@ -44,8 +44,8 @@ def run_tool(tools: Mapping[str, Tool], name: str, arguments: dict) -> tuple[str
       ("invalid arguments: " + str(error), True), so that the LLM can correct itself.
     - tool.run(checked arguments) returns a dict. Return (json.dumps(result, ensure_ascii=False), False).
     - On ToolError return (str(error), True).
-    - On any other Exception log it with logger.exception and return ("the tool failed", True). Do not send
-      the details to the LLM: they can contain paths or keys.
+    - On any other Exception log it with logger.exception and return ("the tool failed", True). Keep the details
+      away from the LLM, they can contain paths or keys.
     """
     raise NotImplementedError  # TODO 7-7.1
 
@@ -58,17 +58,17 @@ def run_agent(
     max_turns: int = 8,
     is_done: Callable[[], bool] = lambda: False,
 ) -> str:
-    """Let the LLM call tools until it is finished. Return its final text.
+    """Let the LLM call tools until it's finished, and return its final text.
 
-    messages ends with a user message. Append to this same list, so that the next request can go on from it.
+    messages ends with a user message. Append to this same list, because the next request goes on from it.
     One LLM call is one turn. In each turn call llm.respond(system, messages, [tool.spec() for each tool]):
 
     - stop_reason "end_turn": append the reply to messages and return the joined text of its "text" blocks.
     - stop_reason "tool_use": append {"role": "assistant", "content": reply.content}, with the content unchanged.
       Run every "tool_use" block in order with run_tool and append ONE {"role": "user"} message with all results:
       {"type": "tool_result", "tool_use_id": block.id, "content": text, "is_error": failed}
-      Then, if is_done() is True, return "" without another call. This saves a call when a tool ends the task.
-    - Anything else: raise AgentStopped(stop_reason) and run nothing. A cut-off reply can hold tool calls too.
+      Then, if is_done() is True, return "" without another call. That saves a call when a tool ends the task.
+    - Anything else: raise AgentStopped(stop_reason) and run nothing. A cut-off reply can contain tool calls too.
     - Not finished after max_turns calls: raise AgentStopped("max_turns").
     """
     raise NotImplementedError  # TODO 7-7.2
@@ -128,7 +128,7 @@ class ReorderTask:
 
         - If budget is 0, raise ToolError("no lookups left, call finish"). An unknown label raises
           ToolError("unknown label: " + label) and costs nothing. Check the budget first.
-        - Every search lowers budget by 1, also if it finds nothing.
+        - Every search lowers budget by 1, even if it finds nothing.
         - Call self.search(question, product_id), remember every review found in self.seen and return
           {"reviews": [{"review_id", "stars", "text"}, ...], "lookups_left": budget}
           stars is a whole number, text is cut to MAX_QUOTE_CHARS characters.
@@ -136,7 +136,7 @@ class ReorderTask:
         raise NotImplementedError  # TODO 7-7.3
 
     def finish(self, arguments: FinishArgs) -> dict:
-        """Tool. This is finished code. An order with too few labels goes back to the LLM."""
+        """Tool. (given) If there are too few labels, the LLM has to try again."""
         valid = set(arguments.order) & set(self.labels)
         if len(valid) < len(self.labels) / 2:
             raise ToolError(f"return all {len(self.labels)} labels, you returned {len(valid)}")
@@ -166,7 +166,7 @@ def order_with_agent(
 ) -> Ordering:
     """Reorder with the agent. Never raises, whatever fails. method is "agent".
 
-    search must already hide the answer: it gets no dates and no user. See search_for_case in compare.py.
+    search has to hide the answer already, because it gets no dates and no user. See search_for_case in compare.py.
 
     - As in 7-11, return the ranking order without calling the LLM if profile.status is not "ok" (that status is
       the reason) or there are no tastes ("no_tastes").
@@ -174,10 +174,10 @@ def order_with_agent(
       SYSTEM_PROMPT.format(budget=budget), one user message with render_choice(...), the tools of the task,
       max_turns=budget + 3, and is_done that says whether task.result is set.
     - AgentStopped: ranking order, with str(error) as the reason. Any other Exception: its class name.
-      Log it with logger.exception unless it is an LLMError: an outage is expected, everything else is a bug.
+      Log it with logger.exception unless it's an LLMError. Outages happen, anything else is a bug.
     - If the agent ended without calling finish: "not_finished".
     - Otherwise repair the order with repair_order. Reasons are {product_id: Reason(text, review_id)} for known
-      labels. Keep review_id only if the review is in task.seen AND belongs to that product, else use None:
-      a reason must not point to a review that nobody read.
+      labels. Keep review_id only if the review is in task.seen AND belongs to that product, else use None.
+      A reason mustn't point to a review nobody read.
     """
     raise NotImplementedError  # TODO 7-7.4

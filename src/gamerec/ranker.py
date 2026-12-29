@@ -1,7 +1,6 @@
-"""Exercise 3-2. A small ranking model that cuts 100 candidates to 20.
+"""3-2: a small ranking model that cuts 100 candidates to 20.
 
-Every feature is computed from ratings before one moment, history_end_ms. Never from the price or anything else that was
-collected later.
+All features come from ratings before history_end_ms. We don't use the price or anything else that was collected later.
 """
 
 import hashlib
@@ -27,24 +26,24 @@ FEATURES = [
 
 
 def shared_platform_rate(own: Sequence[Sequence[str]], candidate: Sequence[str]) -> float:
-    """Share of a user's past products that run on at least one platform of the candidate.
+    """How many of a user's past products run on a platform of this candidate? As a share.
 
     own: the platforms of each past product, for example [["PlayStation 4"], ["PC", "Mac"], []]
     candidate: the platforms of one candidate.
 
-    - A past product without a known platform is left out of both numerator and denominator.
-    - If the candidate has no known platform, or no past product has one, return -1.0 ("unknown"). That is not the same
-      as 0.0, which means "this user never bought anything for this platform".
+    - Ignore past products without a known platform, in the numerator and the denominator.
+    - If the candidate has no known platform, or no past product has one, return -1.0 ("unknown"). 0.0 means
+      something else, namely "this user never bought anything for this platform".
     """
     raise NotImplementedError  # TODO 3-2.1
 
 
 def label_candidates(candidates: pd.DataFrame, answers: Mapping[str, set[str]]) -> pd.DataFrame:
-    """Prepare training rows: which candidates did the user really like later?
+    """Make the training rows. Which candidates did the user really like later?
 
     - Add the column label: 1 if product_id is in answers[user_id], else 0.
-    - Keep only users with at least one 1. From the others the model cannot learn an order.
-    - Sort by user_id, then rank, and number the index from 0. Do not change candidates itself.
+    - Keep only users with at least one 1. The model can't learn an order from the others.
+    - Sort by user_id, then rank, and number the index from 0. Leave candidates itself unchanged.
     """
     raise NotImplementedError  # TODO 3-2.2
 
@@ -60,9 +59,9 @@ def top_k_per_user(frame: pd.DataFrame, k: int) -> pd.DataFrame:
 
 
 def part_of_user(user_id: str) -> str:
-    """Divide the validation users for good: 60% to train on, 20% to stop training in time, 20% held out. (Provided)
+    """Split the validation users once and for all: 60% to train on, 20% to know when to stop, 20% held out. (given)
 
-    The held-out users are the only ones on whom scores and prompts may be tuned later.
+    Later we may only tune scores and prompts on the held-out users.
     """
     number = int(hashlib.sha256(user_id.encode()).hexdigest(), 16) % 10
     return "fit" if number < 6 else "stop" if number < 8 else "held_out"
@@ -71,7 +70,7 @@ def part_of_user(user_id: str) -> str:
 def build_features(
     candidates: pd.DataFrame, history: pd.DataFrame, products: pd.DataFrame, history_end_ms: int
 ) -> pd.DataFrame:
-    """The columns of FEATURES, with the rows and index of candidates. (Provided)
+    """Adds up everything in FEATURES, with the same rows and index as candidates. (given)
 
     candidates: user_id, product_id, rank, score. history: ratings before history_end_ms.
     products: products.parquet. The platforms of a product are compared with shared_platform_rate.
@@ -94,7 +93,7 @@ def build_features(
     own_platforms = past["product_id"].map(lambda p: platforms.get(p, ())).groupby(past["user_id"]).agg(list).to_dict()
     own_stores = past["product_id"].map(info["store"]).groupby(past["user_id"]).agg(list).to_dict()
 
-    cache: dict[tuple, float] = {}  # a user has 100 candidates but only a few different platforms among them
+    cache: dict[tuple, float] = {}  # 100 candidates per user, but only a few different platforms among them
 
     def platform_share(user_id: str, product_id: str) -> float:
         key = (user_id, platforms.get(product_id, ()))
@@ -123,12 +122,12 @@ def build_features(
 
 
 def train_ranker(fit_x: pd.DataFrame, fit: pd.DataFrame, stop_x: pd.DataFrame, stop: pd.DataFrame, seed: int = 0):
-    """Train LightGBM to put liked products first (LambdaRank). (Provided)
+    """Train LightGBM to put liked products first (LambdaRank). (given)
 
-    fit and stop are results of label_candidates: rows of one user are next to each other, and each user is one group.
-    Training stops when NDCG@10 on the stop users no longer rises.
+    fit and stop come from label_candidates, so the rows of one user are next to each other and form one group.
+    We stop when NDCG@10 on the stop users doesn't rise anymore.
     """
-    import lightgbm as lgb  # imported here, so the exercises above work without LightGBM
+    import lightgbm as lgb  # imported here so you can do the exercises above without LightGBM
 
     def dataset(x, rows, reference=None):
         groups = rows.groupby("user_id", sort=False).size().to_numpy()

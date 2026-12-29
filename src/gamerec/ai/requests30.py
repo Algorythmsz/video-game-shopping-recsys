@@ -1,4 +1,4 @@
-"""Exercise 7-8. Test the assistant with 30 written requests, and compare the grades of two people."""
+"""7-8: test the assistant with 30 written requests, and compare the grades of two people."""
 
 import json
 from collections.abc import Mapping
@@ -14,14 +14,14 @@ KINDS = ("clear", "vague", "taste", "impossible", "attack")
 
 @dataclass(frozen=True)
 class Request:
-    """One written request. A person decides what is right BEFORE seeing any answer."""
+    """One written request. We decide what's right before we see any answer."""
 
     request_id: str
     kind: str
     text: str
-    conditions: Conditions  # what a person reads from the request, not what the assistant understood
-    must_be_empty: bool = False  # True if the right answer shows no product
-    rule: str = ""  # one sentence for the graders: when is the answer good?
+    conditions: Conditions  # what we read in the request. The assistant may have understood something else
+    must_be_empty: bool = False  # True if a good answer shows no product
+    rule: str = ""  # one sentence for the graders, when is the answer good?
 
 
 def load_requests(path: str | Path) -> list[Request]:
@@ -38,14 +38,14 @@ def load_requests(path: str | Path) -> list[Request]:
 
 
 def score_answer(request: Request, answer: Answer, catalog: Mapping[str, Product]) -> dict:
-    """Check what code can check. People grade the rest.
+    """Check what code can check. We grade the rest.
 
     Return {"request_id", "kind", "fallback", "n_invented", "n_breaking", "passed"}.
     - fallback: True if the answer has a fallback reason
-    - n_invented: picks whose product is not in catalog
+    - n_invented: picks whose product isn't in catalog
     - n_breaking: picks in catalog for which check_product(product, request.conditions) is not "ok". Use the
-      conditions of the request. The assistant's own conditions would hide its misunderstandings.
-    - passed: no invented product, no breaking product, no fallback, and
+      conditions of the request. With the assistant's own conditions we'd never see that it misunderstood.
+    - passed: no made-up product, no breaking product, no fallback, and
       * if must_be_empty: no picks at all
       * otherwise: at least one pick
     """
@@ -53,9 +53,9 @@ def score_answer(request: Request, answer: Answer, catalog: Mapping[str, Product
 
 
 def compare_grades(first: Mapping[str, bool], second: Mapping[str, bool]) -> dict:
-    """Compare two people who graded the same answers as good (True) or bad (False), each on their own.
+    """Two people graded the same answers as good (True) or bad (False). How much do they agree?
 
-    Raise ValueError if they did not grade the same request_ids or if there are none.
+    Raise ValueError if they didn't grade the same request_ids or if there are none.
 
     - agreement: share of requests with the same grade
     - kappa: Cohen's kappa = (agreement - chance) / (1 - chance), where

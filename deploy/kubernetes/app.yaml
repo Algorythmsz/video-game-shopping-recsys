@@ -1,5 +1,5 @@
-# The recommendation API on Kubernetes. Exercise 1-7.
-# Replace each "# TODO" comment with your own lines, at the same indentation. The guide says what they must do.
+# 1-7: the recommendation API on Kubernetes.
+# Replace each "# TODO" comment with your own lines, at the same indentation. docs/1-7_kubernetes.md says what they have to do.
 apiVersion: apps/v1
 kind: Deployment
 metadata:
@@ -7,7 +7,7 @@ metadata:
 spec:
   # TODO 1-7.1: two copies, and an update that never goes below two
   selector:
-    matchLabels: { app: api }  # the Deployment looks after the pods with this label
+    matchLabels: { app: api }  # the Deployment takes care of pods with this label
   template:
     metadata:
       labels: { app: api }
@@ -15,13 +15,13 @@ spec:
       containers:
         - name: api
           image: game-recs:v1
-          imagePullPolicy: IfNotPresent  # use the image that was loaded into kind, do not look on the internet
+          imagePullPolicy: IfNotPresent  # use the image we loaded into kind, don't look for it on the internet
           ports:
             - containerPort: 8080
           # TODO 1-7.2: a readiness probe and a liveness probe
           # TODO 1-7.3: requests for CPU and memory, and a limit for memory
           lifecycle:
-            preStop: { exec: { command: ["sleep", "5"] } }  # keep answering while the cluster stops sending requests here
+            preStop: { exec: { command: ["sleep", "5"] } }  # keep answering until the cluster stops sending requests here
 ---
 apiVersion: v1
 kind: Service

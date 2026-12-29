@@ -1,7 +1,7 @@
-"""Choose the best popularity list on the validation period and score it once on the test period. (Provided)
+"""Picks the best popularity list on the validation period and scores it once on the test period. (given)
 
-Run: python scripts/run_baseline.py        # needs exercises 0-1 to 0-4
-Writes results/baseline.json. Running it twice must give the same file.
+Run: python scripts/run_baseline.py        # needs 0-1 to 0-4
+Writes results/baseline.json. If you run it twice you should get the same file.
 """
 
 import json

@@ -1,6 +1,6 @@
-"""Exercise 2-1. The Two-Tower model: one network for users, one for products.
+"""2-1: Two-Tower, one network for users and one for products.
 
-All indices start at 1. 0 means "padding" or "this product had no likes in training, so its ID means nothing".
+Indices start at 1. A 0 means padding, or a product that had no likes in training, so its ID tells us nothing.
 """
 
 from collections.abc import Mapping, Sequence
@@ -13,10 +13,10 @@ from torch import Tensor, nn
 
 
 def recent_history(user_idx: np.ndarray, item_idx: np.ndarray, time_ms: np.ndarray, max_len: int) -> np.ndarray:
-    """For each like, collect the products the same user liked before it. (Provided)
+    """For each like, the products the same user liked before it. (given)
 
     The input is in ascending order of time_ms. The result is (number of likes, max_len), padded with 0 on the left.
-    For likes at the same moment we cannot know which came first, so they are left out.
+    If two likes have the same time we don't know which came first, so we leave them out.
     """
     result = np.zeros((len(user_idx), max_len), dtype=np.int64)
     likes: dict[int, list[int]] = {}
@@ -35,9 +35,9 @@ def recent_history(user_idx: np.ndarray, item_idx: np.ndarray, time_ms: np.ndarr
 
 
 class TwoTower(nn.Module):
-    """User tower and product tower. Both output vectors of dimension dim and length 1.
+    """The user tower and the product tower. Both return vectors with dim numbers and length 1.
 
-    content_dim is the length of the text (and image) vectors of a product. 0 means the model knows products only by ID.
+    content_dim is the length of the text (and image) vectors of a product. With 0 the model only knows product IDs.
     """
 
     def __init__(self, n_users: int, n_items: int, dim: int = 64, hidden: int = 128, content_dim: int = 0):
@@ -49,25 +49,25 @@ class TwoTower(nn.Module):
         self.item_mlp = nn.Sequential(nn.Linear(dim, hidden), nn.ReLU(), nn.Linear(hidden, dim))
 
     def history_mean(self, history: Tensor) -> Tensor:
-        """Mean of item_embedding over the recently liked products.
+        """Average item_embedding over the recently liked products.
 
-        history: (B, L) integers. 0 is padding, so leave it out of both numerator and denominator.
-        Returns: (B, dim). A user without any history gets the zero vector (not NaN).
+        history: (B, L) integers. 0 is padding, so it mustn't count in the numerator or the denominator.
+        Returns: (B, dim). A user without any history gets zeros, no NaN.
         """
         raise NotImplementedError  # TODO 2-1.1
 
     def user_vectors(self, user_idx: Tensor, history: Tensor) -> Tensor:
-        """Concatenate user_embedding and history_mean in this order and feed them to user_mlp.
+        """Concatenate user_embedding and history_mean, in this order, and send them through user_mlp.
 
         user_idx: (B,), history: (B, L). Returns: (B, dim), where each row has L2 length 1.
         """
         raise NotImplementedError  # TODO 2-1.2
 
     def item_vectors(self, item_idx: Tensor, content: Tensor | None = None) -> Tensor:
-        """Feed the ID vector, plus the content vector if the model uses one, to item_mlp. (Provided)
+        """Send the ID vector, plus the content vector if there is one, through item_mlp. (given)
 
         item_idx: (B,), content: (B, content_dim). Returns: (B, dim), where each row has L2 length 1.
-        A product with index 0 is described by its content alone. This is how a new product gets a vector.
+        For index 0 only the content counts. That's how a new product gets a vector.
         """
         base = self.item_embedding(item_idx)
         if self.content_layer is not None:
@@ -76,9 +76,9 @@ class TwoTower(nn.Module):
 
 
 def in_batch_softmax_loss(user_vecs: Tensor, item_vecs: Tensor, temperature: float) -> Tensor:
-    """Softmax loss that uses the other products in the batch as wrong answers.
+    """Softmax loss, with the other products in the batch as wrong answers.
 
-    The correct product for user i is product i. The score is the dot product divided by temperature.
+    The right product for user i is product i. The score is the dot product divided by temperature.
     user_vecs, item_vecs: (B, dim). Returns: mean loss over the B users (a scalar).
     """
     raise NotImplementedError  # TODO 2-1.3
@@ -95,14 +95,14 @@ def recommend_unseen(
     """Recommend up to k products each user has not rated, as (product_id, score) in descending order of dot product.
 
     - user_vecs[i] is the vector of user_ids[i], item_vecs[j] that of product_ids[j].
-    - A user missing from seen has not rated anything.
-    - If there are k or more unseen products, always return k. Otherwise return as many as there are.
-    - Scores are Python floats and IDs are Python strings.
+    - If a user isn't in seen, they haven't rated anything.
+    - If there are k or more unseen products, return exactly k. Otherwise all there are.
+    - Return plain Python floats and strings.
     """
     raise NotImplementedError  # TODO 2-1.4
 
 
 def to_frame(lists: Mapping[str, list[tuple[str, float]]]) -> pd.DataFrame:
-    """The result of recommend_unseen as a table: user_id, product_id, rank (from 1), score. (Provided)"""
+    """recommend_unseen as a table: user_id, product_id, rank (from 1), score. (given)"""
     rows = [(user, product, rank, score) for user, items in lists.items() for rank, (product, score) in enumerate(items, 1)]
     return pd.DataFrame(rows, columns=["user_id", "product_id", "rank", "score"])

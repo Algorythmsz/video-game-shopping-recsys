@@ -1,4 +1,4 @@
-"""How the finished data code behaves. Passes from the start."""
+"""Tests code that's already there, so it passes from the start."""
 
 import pytest
 from helpers import make_ratings

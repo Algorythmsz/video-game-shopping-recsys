@@ -1,6 +1,6 @@
-"""A fake LLM, to check that every script runs to the end without a key or cost.
+"""A fake LLM, so every script runs to the end without a key and for free.
 
-It matches words. Its results say NOTHING about quality: never put them into a report.
+It only matches words. Its results say nothing about quality, so keep them out of the report.
 """
 
 import json

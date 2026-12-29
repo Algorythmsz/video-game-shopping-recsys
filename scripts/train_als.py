@@ -1,6 +1,6 @@
-"""Train ALS, compare it with popular products and save its candidates. (Provided)
+"""Trains ALS, compares it with popular products and saves its candidates. (given)
 
-Run: python scripts/train_als.py --reg 10 --alpha 10                  # validation, as often as you like
+Run: python scripts/train_als.py --reg 10 --alpha 10                  # validation, three settings at most
      python scripts/train_als.py --reg 10 --alpha 10 --period test    # once, with the settings you chose
 """
 
@@ -40,7 +40,7 @@ def main():
         close = pd.Series(vectors @ vectors[column] / (lengths * lengths[column] + 1e-9), data.product_ids)
         print(close.drop(args.like).nlargest(10).round(3).to_string())
 
-    # The same users for both. Whoever ALS cannot answer gets popular products, as in the service.
+    # Same users for both. If ALS has nothing for a user they get popular products, like in the service.
     lists = as_lists(table)
     print(f"{args.period} period, users answered by ALS: {sum(u in lists for u in period.answers):,} of {len(period.answers):,}")
     for name, recs in [("popularity", period.complete({})), ("ALS", period.complete(lists))]:

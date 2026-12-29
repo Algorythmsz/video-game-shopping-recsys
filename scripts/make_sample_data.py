@@ -1,10 +1,10 @@
-"""Invent a small game shop in the same file format as the real data. (Provided)
+"""Makes up a small game shop in the same file format as the real data. (given)
 
 Run: python scripts/make_sample_data.py
      GAMEREC_HOME=sample python scripts/prepare_data.py
 
-Every product, customer and review is made up. Use it to try the whole project before the real download, and for tests.
-The customers have reasons for what they like, and their reviews say so. Scores on it mean nothing for the real data.
+None of the products, customers and reviews exist. With this you can try the whole project before the real download.
+The customers have reasons for what they like, and their reviews say so. The scores tell you nothing about the real data.
 """
 
 import argparse

@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Build the API image and run it on a local Kubernetes cluster (kind). Safe to run again.
+# Build the API image and run it on a local Kubernetes cluster (kind). You can run it again any time.
 # Run:    bash scripts/kind_deploy.sh        (version v1)
 #         bash scripts/kind_deploy.sh v2     (build again as v2 and roll it out)
 # Remove: kind delete cluster --name games
@@ -20,7 +20,7 @@ docker build -f deploy/Dockerfile -t "game-recs:$version" .
 kind get clusters 2> /dev/null | grep -qx games || kind create cluster --config deploy/kubernetes/kind.yaml --wait 120s
 kind load docker-image "game-recs:$version" --name games
 
-# The file names v1. Any other version replaces that one word before it is sent to the cluster.
+# The file says v1. For another version we replace that word before we send it to the cluster.
 sed "s|image: game-recs:.*|image: game-recs:$version|" deploy/kubernetes/app.yaml | $K apply -f -
 $K rollout status deployment/api --timeout=120s
 $K get pods -l app=api

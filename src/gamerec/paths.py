@@ -1,7 +1,7 @@
-"""Where data and results live. (Provided)
+"""Where data and results go. (given)
 
-Everything is kept under one folder, the top of the repository by default. To work on the invented sample instead of the
-real data, set GAMEREC_HOME=sample in front of a command. The two never mix.
+Everything is under one folder, normally the top of the repository. Put GAMEREC_HOME=sample in front of a command to
+work on the made-up shop. It has its own folder, so it never mixes with the real data.
 """
 
 import os

@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # Download the video games part of Amazon Reviews 2023 into data/raw/. About 1 GB, or a few MB with --ratings-only.
-# The dataset states no licence. Use it for your own study and never upload its files, not even to a private repository.
+# It doesn't come with a license. Use it for studying and don't upload the files anywhere, not even to a private repository.
 #
 #   bash scripts/download_data.sh --ratings-only    # enough for weeks 1 and 2
 #   bash scripts/download_data.sh                   # everything
@@ -10,7 +10,7 @@ cd "$(dirname "$0")/.."
 BASE="https://mcauleylab.ucsd.edu/public_datasets/data/amazon_2023"
 mkdir -p data/raw
 
-fetch() {  # fetch <path on the server> <local name>. A broken download is continued, a finished one is kept.
+fetch() {  # fetch <path on the server> <local name>. Continues a broken download and keeps a finished one.
   if [ -f "data/raw/$2" ]; then echo "data/raw/$2 is already there"; return; fi
   curl -fL --retry 3 -C - "$BASE/$1" -o "data/raw/$2.part"
   gzip -t "data/raw/$2.part" || { echo "$2 is damaged. Delete data/raw/$2.part and try again." >&2; exit 1; }

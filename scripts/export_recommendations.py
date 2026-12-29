@@ -1,8 +1,8 @@
-"""Publish a saved list: write it in the file format the API reads. (Provided)
+"""Turns a saved list into the file the API reads. (given)
 
 Run: python scripts/export_recommendations.py als
      python scripts/export_recommendations.py ranker
-The name is a file in artifacts/candidates/test/. Output: artifacts/recommendations.jsonl. The API needs no change.
+The name is a file in artifacts/candidates/test/. Output: artifacts/recommendations.jsonl. The API stays the same.
 """
 
 import argparse

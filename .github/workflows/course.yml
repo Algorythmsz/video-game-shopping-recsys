@@ -22,6 +22,6 @@ jobs:
             requirements*.txt
             constraints.txt
       - run: python scripts/course.py validate
-      # Install only what the filled-in exercises need. The extra index has the smaller PyTorch build without GPU support.
+      # Only install what the finished exercises need. The extra index has a smaller PyTorch without GPU support.
       - run: pip install $(python scripts/course.py requirements) -c constraints.txt --extra-index-url https://download.pytorch.org/whl/cpu
       - run: python scripts/course.py ci

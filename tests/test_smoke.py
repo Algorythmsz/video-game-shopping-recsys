@@ -10,7 +10,7 @@ def items(*products):
 
 
 def run(known=None, unknown=None, status=200):
-    """Check a fake service whose normal responses are changed only in part."""
+    """A fake service with normal answers, except for what the test changes."""
     bodies = {
         KNOWN: {"source": "personal", "items": items("B1", "B2", "B3"), **(known or {})},
         UNKNOWN: {"source": "popular", "items": items("B4", "B5", "B6"), **(unknown or {})},

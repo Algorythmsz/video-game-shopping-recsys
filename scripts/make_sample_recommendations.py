@@ -1,4 +1,4 @@
-"""Write an invented recommendation file, so the API and deployment exercises work before any model exists. (Provided)
+"""Writes a made-up recommendation file, so we can do the API and the deployment before we have a model. (given)
 
 Run: python scripts/make_sample_recommendations.py
 """

@@ -1,7 +1,7 @@
-"""Exercise 1-3. An API that returns recommendations computed in advance.
+"""1-3: an API that returns recommendations we computed beforehand.
 
-It uses neither numpy nor pandas, so the deployed image is small and starts fast.
-What it shows is public, so it returns only product numbers, names and scores. No reviews, prices or pictures.
+No numpy or pandas in here, so the image stays small and starts fast. Everything it returns is public, so that's only
+product numbers, names and scores. No reviews, prices or pictures.
 """
 
 import json
@@ -16,7 +16,7 @@ from pydantic import BaseModel
 
 MAX_K = 20
 Source = Literal["personal", "popular"]
-Scored = tuple[str, float | None]  # (product_id, score). Popular products have no personal score, so None.
+Scored = tuple[str, float | None]  # (product_id, score). None for popular products, they have no personal score.
 UserId = Annotated[str, UrlPath(pattern="^[A-Z0-9]{8,40}$")]  # what a user ID of the dataset looks like
 
 
@@ -42,7 +42,7 @@ class RecommendationResponse(BaseModel):
 
 
 def load_store(path: str | Path) -> RecommendationStore:
-    """Read the recommendation file line by line, which needs far less memory than reading it whole. (Provided)
+    """Read the recommendation file line by line. Reading it whole needs far more memory. (given)
 
     The first line holds model, popular and titles. Every other line is one user: [user_id, [[product_id, score], ...]]
     """
@@ -59,12 +59,12 @@ def load_store(path: str | Path) -> RecommendationStore:
 
 
 def recommend_for_user(store: RecommendationStore, user_id: str, k: int) -> tuple[list[Scored], Source]:
-    """Return k products with their scores, and where they came from.
+    """Return k products with their scores, and say where the list came from.
 
     - User with recommendations: the first k in order, source "personal"
-    - If there are fewer than k, fill the rest by popularity, with score None. Never include the same product twice.
+    - If there are fewer than k, fill the rest by popularity, with score None. No product may appear twice.
     - Unknown user or empty recommendation list: the top k by popularity, with score None, source "popular"
-    - Do not change the lists in store.
+    - Don't change the lists in store, every request shares them.
     """
     raise NotImplementedError  # TODO 1-3.1
 
@@ -82,10 +82,10 @@ def create_app(store: RecommendationStore) -> FastAPI:
         user_id: UserId,
         k: int = 10,
     ) -> RecommendationResponse:
-        """TODO 1-3.2: build the response with recommend_for_user. Take the names from store.titles.
+        """TODO 1-3.2: build the response with recommend_for_user. The names are in store.titles.
 
         Reject with 422 if k is less than 1 or greater than MAX_K.
-        Do not check with an if. Use Annotated and Query, in the way UserId above does it for the user ID.
+        Don't write an if for this. Use Annotated and Query, the way UserId above does it.
         """
         raise NotImplementedError  # TODO 1-3.2
 
@@ -93,5 +93,5 @@ def create_app(store: RecommendationStore) -> FastAPI:
 
 
 def app_from_env() -> FastAPI:
-    """Entry point called by uvicorn. Reads the recommendation file once, when the server starts. (Provided)"""
+    """uvicorn calls this once at the start, and that's when we read the file. (given)"""
     return create_app(load_store(os.environ.get("RECS_PATH", "artifacts/recommendations.jsonl")))

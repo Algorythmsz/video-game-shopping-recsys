@@ -1,8 +1,8 @@
-"""Turn the raw product and review files into two clean tables. (Provided)
+"""Turns the raw product and review files into two clean tables. (given)
 
-What is left out on purpose: average_rating, rating_number, bought_together and helpful_vote. They were collected in 2023,
-after the test period. A model or an LLM that sees them is told which products became popular.
-price was collected in 2023 as well. It is kept for the price filter of the assistant, but it is never a model feature.
+We drop average_rating, rating_number, bought_together and helpful_vote. They were collected in 2023, after the test
+period, so a model or an LLM that sees them knows which products became popular. The price is from 2023 too. We keep it
+for the assistant's price filter, but no model may use it as a feature.
 """
 
 import gzip
@@ -11,8 +11,8 @@ import json
 from collections.abc import Iterable, Iterator
 from pathlib import Path
 
-# A platform is recognised by its name in the categories, or else in the title. Longer names come first,
-# so that "Nintendo 3DS" is not read as "Nintendo DS" and "Xbox Series X" is not read as "Xbox".
+# We look for the platform's name in the categories, and if it's not there, in the title. Longer names come first,
+# so that "Nintendo 3DS" isn't read as "Nintendo DS" and "Xbox Series X" isn't read as "Xbox".
 PLATFORMS = {
     "Nintendo Switch": ["nintendo switch"],
     "Nintendo 3DS": ["nintendo 3ds", "3ds"],
@@ -34,7 +34,7 @@ PLATFORMS = {
 
 
 def platforms_in(text: str) -> list[str]:
-    """Names of the platforms mentioned in a text, as whole words. A match is cut out before the shorter names are tried."""
+    """The platforms mentioned in a text, as whole words. We cut out each match before we try the shorter names."""
     words = " " + " ".join("".join(c if c.isalnum() else " " for c in text.lower()).split()) + " "
     found = []
     for platform, names in PLATFORMS.items():
@@ -55,7 +55,7 @@ def read_jsonl(path: str | Path) -> Iterator[dict]:
 
 
 def as_text(value) -> str:
-    """The source stores descriptions and features as lists of strings, sometimes empty or missing."""
+    """Descriptions and features come as lists of strings, and sometimes they're empty or missing."""
     if value is None:
         return ""
     parts = value if isinstance(value, list) else [value]
@@ -63,7 +63,7 @@ def as_text(value) -> str:
 
 
 def as_price(value) -> float | None:
-    """Dollars, or None if unknown. Never 0: a missing price must not pass a filter such as "under $30"."""
+    """Dollars, or None if unknown. Never 0, because then a missing price would pass a filter like "under $30"."""
     try:
         price = float(str(value).replace("$", "").replace(",", ""))
     except ValueError:
@@ -72,8 +72,8 @@ def as_price(value) -> float | None:
 
 
 def main_image(images) -> str | None:
-    """The link to the main picture. The source has lists of dictionaries with the sizes thumb, large and hi_res."""
-    if isinstance(images, dict):  # some versions of the file store a dictionary of lists
+    """The link to the main picture. It comes as a list of dictionaries with the sizes thumb, large and hi_res."""
+    if isinstance(images, dict):  # some versions of the file have a dictionary of lists
         images = [dict(zip(images, values)) for values in zip(*images.values())]
     images = [image for image in images or [] if isinstance(image, dict)]
     images.sort(key=lambda image: image.get("variant") != "MAIN")

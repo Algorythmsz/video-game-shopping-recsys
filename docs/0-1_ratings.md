@@ -24,7 +24,7 @@ PYTHONPATH=src python -c "from gamerec.ratings import *; print(summarize_ratings
 
 If the download doesn't work yet, `python scripts/make_sample_data.py` makes up a small shop with the same columns in `sample/data/raw/`.
 
-The dataset has no stated licence, so the files stay on your computer. `data/` and `sample/` are both in `.gitignore`.
+The dataset has no stated license, so the files stay on your computer. `data/` and `sample/` are both in `.gitignore`.
 
 When the tests pass, fill in the first part of [`notes/01_data.md`](../notes/01_data.md) and compare with the numbers above. If they're far off, find out why before doing anything else.
 

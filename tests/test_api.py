@@ -26,7 +26,7 @@ def test_known_user_gets_own_list_in_order(store):
 
 
 def test_short_list_is_filled_with_popular_without_duplicates(store):
-    # P000 is already in the list, so it is skipped among the popular ones.
+    # P000 is already in the list, so we skip it among the popular ones.
     items, source = recommend_for_user(store, BEN, 4)
     assert items == [("P000", 0.9), ("B900", 0.5), ("P001", None), ("P002", None)]
     assert source == "personal"
@@ -70,12 +70,12 @@ def test_endpoint_rejects_bad_k(client, k):
 
 @pytest.mark.parametrize("user_id", ["short", "lowercase-user", "A" * 41])
 def test_endpoint_rejects_an_id_that_cannot_exist(client, user_id):
-    """The provided type UserId does this. Passes from the start."""
+    """UserId already takes care of this, so it passes from the start."""
     assert client.get(f"/recommendations/{user_id}").status_code == 422
 
 
 def test_load_store_reads_the_file_format(tmp_path):
-    """How the finished code behaves. Passes from the start."""
+    """Tests code that's already there, so it passes from the start."""
     path = tmp_path / "recs.jsonl"
     head = {"model": "als", "popular": POPULAR, "titles": {"B1": "Game"}}
     path.write_text(json.dumps(head) + "\n" + json.dumps([ANNA, [["B1", 0.5]]]) + "\n")

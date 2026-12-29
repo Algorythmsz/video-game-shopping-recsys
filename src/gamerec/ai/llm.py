@@ -1,8 +1,8 @@
-"""A thin adapter that calls the Claude API. This is finished code.
+"""The only file that calls the Claude API. (given)
 
-The tests never call the API. Fake LLMs offer the same two methods, `ask` and `respond`.
-Real calls need `pip install -r requirements-ai.txt` and a key in the environment variable ANTHROPIC_API_KEY.
-API format and prices checked on 2026-12-29 (platform.claude.com/docs). Check the prices again before a big run.
+The tests never call it, their fake LLMs have the same two methods, `ask` and `respond`. For real calls you need
+`pip install -r requirements-ai.txt` and a key in the environment variable ANTHROPIC_API_KEY.
+We checked the API format and the prices on 2026-12-29 (platform.claude.com/docs). Look at the prices again before a big run.
 """
 
 import json
@@ -23,7 +23,7 @@ PRICES = {
 
 
 class LLMError(Exception):
-    """No reply arrived, for example because of a network error, a timeout or a usage limit."""
+    """We got no reply, for example because of the network, a timeout or a usage limit."""
 
 
 @dataclass(frozen=True)
@@ -35,7 +35,7 @@ class Reply:
 
 
 def as_data(item: dict) -> str:
-    """One JSON line for a prompt. Text from strangers cannot close a <tag> of the prompt."""
+    """One JSON line for a prompt, escaped so a review can't close a <tag> of the prompt."""
     return json.dumps(item, ensure_ascii=False).replace("<", "\\u003c")
 
 
@@ -67,7 +67,7 @@ class ClaudeLLM:
             messages=[{"role": "user", "content": prompt}],
         )
         data, stop_reason = None, reply.stop_reason
-        if stop_reason == "end_turn":  # do not read cut-off or refused replies
+        if stop_reason == "end_turn":  # don't read cut-off or refused replies
             text = "".join(block.text for block in reply.content if block.type == "text")
             try:
                 data = schema.model_validate_json(text)
@@ -85,7 +85,7 @@ class ClaudeLLM:
 
 
 class Meter:
-    """Wraps an LLM and counts calls and tokens. Make a new one for each user."""
+    """Wraps an LLM and counts calls and tokens. Use a new one for each user."""
 
     def __init__(self, llm):
         self.llm, self.model = llm, llm.model

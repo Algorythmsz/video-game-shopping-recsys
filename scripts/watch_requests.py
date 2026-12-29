@@ -1,4 +1,4 @@
-"""Send requests without stopping and report every one that fails.
+"""Keeps sending requests and reports every one that fails.
 
 Run it in a second terminal while you stop a pod or update a version:
 python scripts/watch_requests.py http://127.0.0.1:8080/recommendations/SAMPLEUSER0000 --seconds 60
@@ -11,7 +11,7 @@ import urllib.request
 
 
 def answer(url: str) -> str:
-    """'ok', or the reason why the request failed. Every call opens a new connection."""
+    """'ok', or why the request failed. Every call opens a new connection."""
     try:
         with urllib.request.urlopen(url, timeout=2) as response:
             response.read()

@@ -22,7 +22,7 @@ def test_search_puts_the_closest_picture_first():
     vectors = np.array([[1.0, 0.0], [0.6, 0.8], [0.0, 1.0]])
     got = search_images(np.array([0.0, 5.0]), ["B1", "B2", "B3"], vectors, k=2)
     assert [product for product, _ in got] == ["B3", "B2"]
-    assert [score for _, score in got] == pytest.approx([1.0, 0.8])  # the length of the query does not matter
+    assert [score for _, score in got] == pytest.approx([1.0, 0.8])  # the length of the query doesn't matter
 
 
 def test_search_with_k_larger_than_the_number_of_pictures():

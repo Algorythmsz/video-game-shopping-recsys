@@ -9,7 +9,7 @@ from gamerec.als import build_interactions, fit_als, implicit_loss, solve_factor
 
 
 def slow_loss(ratings, x, y, reg, alpha):
-    """Slow loss that follows the definition literally, adding up cell by cell."""
+    """The loss exactly as defined, cell by cell. Slow, but easy to check."""
     total = reg * ((x**2).sum() + (y**2).sum())
     for u in range(ratings.shape[0]):
         for i in range(ratings.shape[1]):
@@ -26,7 +26,7 @@ def small():
 
 
 def test_build_separates_likes_from_seen():
-    """How the finished code behaves. Passes from the start."""
+    """Tests code that's already there, so it passes from the start."""
     ratings = make_ratings([("AE7", "B30", 5, 1), ("AE7", "B30", 4, 2), ("AE7", "B10", 2, 3), ("AE5", "B10", 5, 4)])
     data = build_interactions(ratings)
     assert data.user_ids.tolist() == ["AE5", "AE7"]
@@ -36,7 +36,7 @@ def test_build_separates_likes_from_seen():
 
 
 def test_solve_matches_hand_calculation():
-    # Of two products, only the first is liked. Minimize 2 * (1 - x)^2 + 1 * (0 - 2x)^2 + 1 * x^2.
+    # Two products, only the first is liked. Minimize 2 * (1 - x)^2 + 1 * (0 - 2x)^2 + 1 * x^2.
     ratings = sparse.csr_array([[1.0, 0.0]])
     x = solve_factors(ratings, np.array([[1.0], [2.0]]), reg=1.0, alpha=1.0)
     assert x == pytest.approx(np.array([[2 / 7]]))
@@ -94,7 +94,7 @@ def test_fit_is_reproducible(small):
 
 
 def test_fit_converges_to_a_point_both_updates_agree_on(small):
-    # After convergence, solving either side again must give the same values.
+    # Once it has converged, solving either side again shouldn't change anything.
     ratings, _, _ = small
     model = fit_als(ratings, n_factors=2, n_iters=500, reg=0.5, alpha=3.0)
     users = solve_factors(ratings, model.item_factors, reg=0.5, alpha=3.0)

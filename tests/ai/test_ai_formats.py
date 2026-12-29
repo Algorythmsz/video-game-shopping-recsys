@@ -1,4 +1,4 @@
-"""Checks the hand-over between the two parts. All of it is finished code and passes from the start."""
+"""Checks the files the two parts exchange. This code is already there, so it passes from the start."""
 
 import pandas as pd
 import pytest

@@ -1,11 +1,11 @@
-"""Train the ranking model, cut 100 candidates to 20, and write the files the AI part starts from. (Provided)
+"""Trains the ranking model, cuts 100 candidates to 20, and writes the files the AI part starts from. (given)
 
 Run: python scripts/rank_candidates.py --candidates two_tower_text                  # trains on validation users
      python scripts/rank_candidates.py --candidates two_tower_text --period test    # once: uses the trained model
 
-Validation: writes artifacts/valid/, only for users the model was not trained on. Tune prompts and settings there.
+Validation: writes artifacts/valid/, only for users the model wasn't trained on. That's where you tune prompts and settings.
 Test: writes artifacts/eval_cases.parquet and artifacts/candidates_top20.parquet for every test user, and the list
-"ranker" for the service. The columns are explained in docs/data_formats.md.
+"ranker" for the service. docs/data_formats.md explains the columns.
 """
 
 import argparse

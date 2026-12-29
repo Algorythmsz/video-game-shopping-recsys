@@ -1,8 +1,8 @@
-"""Compare two saved candidate lists on the same users. (Provided)
+"""Compares two saved candidate lists on the same users. (given)
 
 Run: python scripts/compare_candidates.py als two_tower_text
      python scripts/compare_candidates.py als two_tower_text --period test    # once, at the end
-The names are files in artifacts/candidates/<period>/. popular needs no file.
+The names are files in artifacts/candidates/<period>/. Only "popular" doesn't need one.
 """
 
 import argparse

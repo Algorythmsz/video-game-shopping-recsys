@@ -1,8 +1,8 @@
-"""A small chat page for the assistant, behind a login. This is finished code.
+"""A small chat page for the assistant, behind a login. (given)
 
-The data has no stated licence, so review quotes must not be on a public page. Set the login in the environment:
+The dataset doesn't come with a license, so review quotes can't be on a public page. Set the login in the environment:
     APP_USER, APP_PASSWORD
-Conversations live in memory. Run one instance only (Cloud Run: --max-instances 1), or they get lost.
+Conversations are only kept in memory. Run one instance (Cloud Run: --max-instances 1), otherwise they get lost.
 """
 
 import os

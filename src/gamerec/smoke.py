@@ -1,4 +1,4 @@
-"""Exercise 1-4. Check right after a deployment that the URL answers properly.
+"""1-4: check right after deploying that the URL answers properly.
 
 python src/gamerec/smoke.py https://... artifacts/recommendations.jsonl
 """
@@ -13,21 +13,21 @@ Fetch = Callable[[str], tuple[int, dict]]  # path -> (HTTP status code, JSON bod
 
 
 def check_service(fetch: Fetch, known_user: str, unknown_user: str, k: int = 10) -> list[str]:
-    """Call /recommendations/{user_id}?k={k} for both users and return the problems as a list of sentences.
+    """Call /recommendations/{user_id}?k={k} for both users and return a list of sentences, one per problem.
 
     For each user, check that:
     - The status code is 200. If not, skip the other checks for that user.
     - items has k entries, and no product_id appears twice.
     - source is "personal" for known_user and "popular" for unknown_user.
 
-    Do not stop at the first problem. Collect them all. With no problems, the list is empty.
-    Put the user_id in every sentence, so you can tell which request has the problem.
+    Don't stop at the first problem, collect them all. If there are none, return an empty list.
+    Put the user_id in every sentence, so we know which request it was.
     """
     raise NotImplementedError  # TODO 1-4.1
 
 
 def http_fetch(base_url: str) -> Fetch:
-    """A fetch that uses real HTTP. (Provided) The first request is a cold start, so wait generously."""
+    """A fetch over real HTTP. (given) The first request is a cold start, so give it time."""
 
     def fetch(path: str) -> tuple[int, dict]:
         try:

@@ -6,7 +6,7 @@ from gamerec.metrics import evaluate, ndcg_at_k, paired_bootstrap, recall_at_k, 
 
 
 def test_hand_calculated_example():
-    # Ranks 1 and 3 are relevant, and relevant product 99 was not recommended.
+    # Ranks 1 and 3 are right. Product 99 would have been right too, but it's missing.
     recommended, relevant = ["B10", "B20", "B30", "B40"], {"B10", "B30", "B99"}
     assert recall_at_k(recommended, relevant, 3) == pytest.approx(2 / 3)
     # DCG = 1 + 1/2, IDCG = 1 + 1/log2(3) + 1/2
@@ -26,7 +26,7 @@ def test_only_ndcg_rewards_better_order():
 
 
 def test_more_relevant_items_than_k():
-    # Both slots are right. A relevant product missed for lack of slots lowers only recall.
+    # Both slots are right. There was no room for the third one, and only recall suffers from that.
     assert recall_at_k(["B1", "B2"], {"B1", "B2", "B3", "B4"}, 2) == pytest.approx(0.5)
     assert ndcg_at_k(["B1", "B2"], {"B1", "B2", "B3", "B4"}, 2) == pytest.approx(1)
 
@@ -39,7 +39,7 @@ def test_short_or_empty_inputs():
 
 def test_evaluate_averages_over_users_with_answers():
     relevant = {"AE1": {"B10"}, "AE2": {"B20"}}
-    recommendations = {"AE1": ["B10", "B11"], "AE3": ["B10"]}  # user 2 has no recommendations, and user 3 has no known answer
+    recommendations = {"AE1": ["B10", "B11"], "AE3": ["B10"]}  # user 2 got no list, and for user 3 we don't know the answer
     assert evaluate(recommendations, relevant, 10) == {
         "recall@10": pytest.approx(0.5),
         "ndcg@10": pytest.approx(0.5),
@@ -53,13 +53,13 @@ def test_evaluate_rejects_no_answers():
 
 
 def test_relevant_products_are_liked_later_and_new_to_the_user():
-    """How the finished code behaves. Passes from the start."""
+    """Tests code that's already there, so it passes from the start."""
     later = make_ratings([("AE1", "B1", 5, 1), ("AE1", "B2", 4, 2), ("AE1", "B3", 3, 3), ("AE2", "B1", 5, 4), ("AE3", "B1", 1, 5)])
     assert relevant_products(later, {"AE1": {"B1"}, "AE2": {"B1"}}) == {"AE1": {"B2"}}
 
 
 def test_constant_difference_has_no_uncertainty():
-    """Even if values differ a lot between users, a constant difference of 0.1 gives an interval of width 0."""
+    """Users can differ a lot, but if the difference is always 0.1 the interval has width 0."""
     a = np.random.default_rng(0).uniform(0, 0.9, 200)
     assert paired_bootstrap(a, a + 0.1) == pytest.approx((0.1, 0.1, 0.1))
 

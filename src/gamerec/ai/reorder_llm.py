@@ -1,4 +1,4 @@
-"""Exercise 7-11. Reordering 2: one LLM call reads the tastes and all 20 candidates and returns an order."""
+"""7-11: reordering 2, one LLM call reads the tastes and all 20 candidates and returns an order."""
 
 from collections.abc import Mapping, Sequence
 
@@ -37,9 +37,9 @@ class NewOrder(BaseModel):
 
 
 def labels_for(shown_ids: Sequence[str]) -> dict[str, str]:
-    """Short labels for the prompt: {"P1": first product id, ...}. This is finished code.
+    """Short labels for the prompt: {"P1": first product id, ...}. (given)
 
-    Labels are easier for an LLM to copy than ids such as "B07XYZ1234", and they cost fewer tokens.
+    An LLM copies "P1" more reliably than "B07XYZ1234", and it costs fewer tokens.
     """
     return {f"P{number}": product_id for number, product_id in enumerate(shown_ids, start=1)}
 
@@ -57,17 +57,17 @@ def render_choice(profile: TasteProfile, labels: Mapping[str, str], catalog: Map
 
     - Tastes in the order of the profile, candidates in the order of labels.
     - Take the facts from product_facts (lookup.py), but leave out product_id.
-    - Show no score, no rank and no popularity. Then the LLM judges only the fit.
+    - Show no score, no rank and no popularity. Otherwise the LLM just copies our ranking.
     """
     raise NotImplementedError  # TODO 7-11.1
 
 
 def repair_order(returned: Sequence[str], labels: Mapping[str, str], ranked_ids: Sequence[str]) -> tuple[str, ...]:
-    """Turn the labels from the LLM into a complete order of the same products.
+    """Turn the LLM's labels into a complete order of the same products.
 
-    - Drop labels that are not in labels (invented products) and every repetition of a label.
+    - Drop labels that aren't in labels (made-up products) and every repetition of a label.
     - Append the products the LLM left out, in the order of ranked_ids.
-    The result always has exactly the products of ranked_ids, each once.
+    You always end up with exactly the products of ranked_ids, each once.
     """
     raise NotImplementedError  # TODO 7-11.2
 
@@ -79,7 +79,7 @@ def order_with_one_call(
     llm,
     shown_ids: Sequence[str] | None = None,
 ) -> Ordering:
-    """Reorder with one LLM call. Never raises because of the LLM. method is "one_call".
+    """Reorder with one LLM call. Never raises, whatever the LLM does. method is "one_call".
 
     shown_ids: the same products in the order they are listed in the prompt. None means ranked_ids. The bias
     check shuffles this list. The fallback still uses ranked_ids.

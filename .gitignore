@@ -4,7 +4,7 @@ __pycache__/
 .pytest_cache/
 .ipynb_checkpoints/
 
-# Data and models. The dataset states no licence, so never commit any of it.
+# Data and models. The dataset doesn't come with a license, so none of this goes into Git.
 data/
 sample/
 artifacts/

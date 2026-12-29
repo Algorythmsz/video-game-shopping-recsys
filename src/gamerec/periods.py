@@ -1,8 +1,8 @@
-"""One place that decides who is judged on what, so that every model is compared in the same way. (Provided)
+"""Decides which users and products we score, in one place, so it's the same for every model. (given)
 
-period   the model may learn from    it is judged on
-valid    train                       valid     use it as often as you like to choose settings
-test     train and valid             test      use it once, at the end
+period   the model may learn from    we score it on
+valid    train                       valid        as often as you like, to choose settings
+test     train and valid             test         once, at the end
 """
 
 from dataclasses import dataclass
@@ -24,21 +24,21 @@ GROUPS = ["0", "1-4", "5-9", "10+"]  # number of ratings the model could learn f
 class Period:
     name: str
     history: pd.DataFrame  # ratings before history_end_ms
-    later: pd.DataFrame  # ratings of the judged period
+    later: pd.DataFrame  # ratings of the period we score
     history_end_ms: int
     seen: dict[str, set[str]]
     answers: dict[str, set[str]]  # user -> products liked later and not rated before
     popular: list[str]
 
     def complete(self, lists: dict[str, list[str]], k: int = TOP_N) -> dict[str, list[str]]:
-        """One list for every judged user. Users the model cannot answer get popular products, as in the service."""
+        """One list per scored user. If the model has nothing for a user they get popular products, like in the service."""
         return {
             user: lists.get(user) or recommend_popular(self.popular, self.seen.get(user, set()), k)
             for user in self.answers
         }
 
     def groups(self) -> dict[str, str]:
-        """Which group of GROUPS each judged user belongs to."""
+        """Which of GROUPS each scored user is in."""
         sizes = np.array([len(self.seen.get(user, ())) for user in self.answers])
         names = np.select([sizes == 0, sizes < 5, sizes < 10], GROUPS[:3], GROUPS[3])
         return dict(zip(self.answers, names.tolist()))
@@ -101,7 +101,7 @@ def as_lists(frame: pd.DataFrame) -> dict[str, list[str]]:
 
 
 def popular_frame(period: Period, users: list[str], k: int) -> pd.DataFrame:
-    """Popular products in the candidate format, for users the model cannot answer. The score only keeps the order."""
+    """Popular products in the candidate format. The score is only there to keep the order."""
     rows = [
         (user, product, rank, float(-rank))
         for user in users

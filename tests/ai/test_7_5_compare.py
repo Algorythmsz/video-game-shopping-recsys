@@ -24,7 +24,7 @@ def row(user, *ids, **changes):
 def test_same_top5():
     normal = [row("u1", *"abcdefg"), row("u2", *"abcdefg"), row("u3", *"abcdefg"), row("only here", *"abcde")]
     other = [row("u2", *"gfedcba"), row("u1", *"edcbagf"), row("u3", *"abcdefg", fallback="llm_error")]
-    # u1: all five stay, u2: c, d and e stay, u3 does not count
+    # u1: all five stay, u2: c, d and e stay, u3 doesn't count
     assert same_top5(normal, other) == pytest.approx((1 + 3 / 5) / 2)
     assert same_top5(other, normal) == pytest.approx((1 + 3 / 5) / 2)
     assert same_top5(normal, []) is None
@@ -81,7 +81,7 @@ def test_methods_must_cover_the_same_users():
         comparison_table({"ranking": [row("u1", "t")], "agent": [row("u1", "t"), row("u1", "t")]}, TWO, 1)
 
 
-# ---- finished code
+# ---- code that's already there
 
 
 def test_ndcg():

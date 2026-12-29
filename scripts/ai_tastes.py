@@ -1,10 +1,10 @@
-"""Summarise customers as tastes (exercises 7-3 and 7-4).
+"""Turn reviews into tastes (7-3 and 7-4).
 
-    python scripts/ai_tastes.py --users 20            # a small start on the validation users
+    python scripts/ai_tastes.py --users 20            # start small, on the validation users
     python scripts/ai_tastes.py --users 20 --show     # print tastes with their quotes, to check them by eye
     python scripts/ai_tastes.py --period test --users 300
 
-Only users who can show a difference in week 7 are summarised (pick_users, exercise 7-4).
+It only takes users who can show a difference in week 7, see pick_users.
 """
 
 from ai_common import choose_users, files_of, get_llm, parser

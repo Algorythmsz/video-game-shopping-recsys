@@ -1,9 +1,9 @@
-"""Download product pictures and turn them into CLIP vectors. For exercise 2-9. (Provided)
+"""Downloads product pictures and turns them into CLIP vectors (2-9). (given)
 
 Run: python scripts/embed_images.py --max-products 5000
      python scripts/embed_images.py --search "racing wheel with pedals"
-It takes the products with the most ratings before the validation period first. Some links no longer work. They are counted
-and skipped. Pictures are kept only while they are processed. The model is downloaded on first use, about 600 MB.
+It starts with the products that had the most ratings before the validation period. Some links are dead, so it counts
+and skips those. It doesn't keep the pictures. The first run downloads the model, about 600 MB.
 """
 
 import argparse

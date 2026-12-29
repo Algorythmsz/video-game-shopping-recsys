@@ -1,11 +1,11 @@
-"""Turn products or reviews into vectors (exercise 7-1, used again in 7-2 and 7-10).
+"""Turn products or reviews into vectors (7-1, and again in 7-2 and 7-10).
 
     python scripts/ai_embed.py products
     python scripts/ai_embed.py reviews --questions evals/ai/review_questions.jsonl   # week 5, only these products
     python scripts/ai_embed.py reviews --per-product 20                              # week 7, all candidates
 
-Without --questions, reviews are embedded only for products that are a candidate for someone, and only the newest
-ones from before the period starts. All 4.6 million would take days on a laptop.
+Without --questions it only takes products that are a candidate for someone, and only their newest reviews from
+before the period starts. All 4.6 million would take days on a laptop.
 """
 
 import json

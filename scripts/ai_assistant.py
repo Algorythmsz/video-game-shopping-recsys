@@ -1,11 +1,11 @@
-"""Talk to the assistant, test it with written requests, or serve the chat page (exercises 7-8 and 7-13).
+"""Talk to the assistant, run the 30 requests, or serve the chat page (7-8 and 7-13).
 
     python scripts/ai_assistant.py chat --user USER_ID
-    python scripts/ai_assistant.py chat --llm-down                # an outage drill, free
+    python scripts/ai_assistant.py chat --llm-down                # pretend the LLM is down, free
     python scripts/ai_assistant.py requests                       # evals/ai/requests_30.jsonl
     APP_USER=... APP_PASSWORD=... python scripts/ai_assistant.py serve
 
---reorder chooses which ordering of weeks 6 and 7 works inside. Use the one your comparison supports.
+--reorder picks the ordering from weeks 6 and 7 to use inside. Take the one that won the comparison.
 """
 
 import json
@@ -95,7 +95,7 @@ def main():
             return order_with_one_call(profile, ids, catalog, llm)
 
     def find_reviews(question, product_id):
-        # nothing found: show both sides of the product instead of an empty answer
+        # nothing found, so show the good and the bad side of the product
         return search.search(question, [product_id], 3) or sample_reviews(store.of_products([product_id]), 4)
 
     def new_session():

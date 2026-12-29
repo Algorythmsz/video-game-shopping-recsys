@@ -1,4 +1,4 @@
-# The AI part, from week 3. The first exercises download a text model of about 0.5 GB.
+# The AI part, from week 3. 7-1 downloads a text model of about 0.5 GB.
 anthropic>=1.0
 pydantic>=2.7
 torch>=2.6

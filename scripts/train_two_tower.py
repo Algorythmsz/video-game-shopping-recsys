@@ -1,9 +1,10 @@
-"""Train the Two-Tower model and save its candidates. (Provided)
+"""Trains the Two-Tower model and saves its candidates. (given)
 
-Run: python scripts/train_two_tower.py --content none                 # knows products only by their ID
-     python scripts/train_two_tower.py --content text                 # needs exercise 7-1
-     python scripts/train_two_tower.py --content text+image           # needs exercises 7-1 and 2-9
-Add --period test once at the end, with the settings you chose. Names: two_tower_none, two_tower_text, two_tower_text+image
+Run: python scripts/train_two_tower.py --content none                 # IDs only
+     python scripts/train_two_tower.py --content text                 # needs 7-1
+     python scripts/train_two_tower.py --content text+image           # needs 7-1 and 2-9
+At the end, run it once with --period test and the settings you chose.
+ Names: two_tower_none, two_tower_text, two_tower_text+image
 """
 
 import argparse
@@ -58,7 +59,7 @@ def main():
     trained_ids, item_idx = np.unique(likes["product_id"].to_numpy(dtype=str), return_inverse=True)
     user_idx, item_idx = user_idx + 1, item_idx + 1
 
-    # Products without a like in training have no ID vector. With content they can still be recommended, with index 0.
+    # Products without a like in training have no ID vector. With content we can still recommend them, using index 0.
     product_ids = np.array([*trained_ids, *sorted(set(content) - set(trained_ids))])
     product_idx = torch.tensor([*range(1, len(trained_ids) + 1), *[0] * (len(product_ids) - len(trained_ids))])
     matrix = torch.from_numpy(np.stack([content[p] for p in product_ids])) if content else None
@@ -92,7 +93,7 @@ def main():
         user_vecs = model.user_vectors(torch.arange(1, len(user_ids) + 1), torch.from_numpy(latest)).numpy()
         item_vecs = model.item_vectors(product_idx, matrix).numpy()
 
-    # The validation run needs lists only for the judged users. The test run writes them for everybody, for the service.
+    # For validation we only need lists for the users we score. The test run writes them for everybody, for the service.
     wanted = np.arange(len(user_ids)) if args.period == "test" else np.flatnonzero(np.isin(user_ids, list(period.answers)))
     parts = []
     for start in range(0, len(wanted), 1000):  # in pieces, to save memory

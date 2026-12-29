@@ -1,8 +1,8 @@
-"""Measure how fast a deployed API answers. For the speed and cost note in week 4.
+"""Measures how fast a deployed API answers, for the speed and cost page in week 4.
 
 Run: python scripts/time_requests.py https://your-service.run.app/recommendations/SAMPLEUSER0000
-Wait 20 minutes without requests first, and the first number shows a start from zero.
-It sends one request after another. It does not show how the service behaves under load.
+Leave the service alone for 20 minutes first, then the first number is a start from zero.
+It sends one request after another, so it tells you nothing about heavy traffic.
 """
 
 import argparse

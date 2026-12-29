@@ -1,4 +1,4 @@
-"""Small builders shared by the tests. All products and users are invented."""
+"""Makes small tables for the tests. The products and users don't exist."""
 
 import pandas as pd
 

@@ -1,4 +1,4 @@
-"""Invented products, reviews and a scripted LLM, shared by the tests of the AI part."""
+"""Made-up products and reviews and a scripted LLM, for the tests of the AI part."""
 
 from types import SimpleNamespace
 
@@ -45,7 +45,7 @@ def turn(stop_reason, *content):
 
 
 class ScriptedLLM:
-    """Gives fixed replies one after another and remembers what it was sent. An Exception is raised."""
+    """Returns fixed replies one after another and remembers what we sent. If a reply is an Exception, it raises it."""
 
     model = "scripted"
 

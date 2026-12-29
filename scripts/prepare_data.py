@@ -1,9 +1,9 @@
-"""Turn the raw files into the tables everybody works with. (Provided)
+"""Turns the raw files into the tables we both work with. (given)
 
 Run: python scripts/prepare_data.py            # after scripts/download_data.sh, takes some minutes
      GAMEREC_HOME=sample python scripts/prepare_data.py
 
-Writes data/processed/: products.parquet, reviews.parquet and image_links.parquet, only for the products in the ratings file.
+Writes data/processed/: products.parquet, reviews.parquet and image_links.parquet, only for products in the ratings file.
 """
 
 import _setup  # noqa: F401
@@ -41,7 +41,7 @@ def main():
     images.to_parquet(paths.IMAGE_LINKS, index=False)
 
     total, batch = 0, []
-    with pq.ParquetWriter(paths.REVIEWS, REVIEW_SCHEMA) as writer:  # in pieces, because the text does not fit in memory well
+    with pq.ParquetWriter(paths.REVIEWS, REVIEW_SCHEMA) as writer:  # in pieces, all that text would fill the memory
         for review in unique_reviews(read_jsonl(paths.REVIEWS_RAW), wanted):
             batch.append(review)
             if len(batch) == BATCH:

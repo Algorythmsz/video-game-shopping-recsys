@@ -1,11 +1,11 @@
-"""Compare keyword, vector and combined review search on questions you wrote (exercise 7-2).
+"""Compare keyword, vector and combined review search on our own questions (7-2).
 
     python scripts/ai_search_reviews.py --show          # prints results, note the ids of the good reviews
     python scripts/ai_search_reviews.py                 # share of questions with a good review in the top 5
 
 Questions: evals/ai/review_questions.jsonl, one per line:
     {"question": "fun to play alone?", "product_ids": ["..."], "relevant": ["review id", "..."]}
-To be fair, look at the results of ALL modes before you decide which reviews are relevant.
+Look at the results of all three modes before you decide which reviews are relevant, otherwise it isn't fair.
 """
 
 import json
@@ -30,7 +30,7 @@ def main():
     rows = [json.loads(line) for line in args.questions.read_text(encoding="utf-8").splitlines() if line.strip()]
     vectors, model = load_vectors(need(files.review_vectors, "Run scripts/ai_embed.py reviews --questions with the same file first."), "review_ids")
     store = load_reviews(paths.REVIEWS, product_ids={i for row in rows for i in row["product_ids"]})
-    # every mode must search the same reviews, so leave out those without a vector
+    # all modes should search the same reviews, so leave out those without a vector
     store = type(store)(r for r in store.by_id.values() if r.review_id in vectors)
     search = ReviewSearch(store, vectors, get_embed("query", model))
     found = {

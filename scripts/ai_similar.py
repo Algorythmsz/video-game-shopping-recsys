@@ -1,4 +1,4 @@
-"""Show the products closest to a text (exercise 7-1). Look at the results by eye.
+"""Shows the products closest to a text, so you can look at them (7-1).
 
 python scripts/ai_similar.py "a relaxing farming game"
 """

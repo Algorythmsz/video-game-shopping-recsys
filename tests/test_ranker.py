@@ -59,14 +59,14 @@ def test_features_by_hand():
 
 
 def test_features_refuse_ratings_from_the_future():
-    """How the finished code behaves. Passes from the start."""
+    """Tests code that's already there, so it passes from the start."""
     late = make_ratings([("AE1", "B1", 5, NOW)])
     with pytest.raises(ValueError):
         build_features(make_candidates([("AE1", "B1", 1, 0.9)]), late, PRODUCTS, NOW)
 
 
 def test_users_are_divided_for_good():
-    """How the finished code behaves. Passes from the start."""
+    """Tests code that's already there, so it passes from the start."""
     users = [f"AE{number:06d}" for number in range(5000)]
     parts = pd.Series(map(part_of_user, users)).value_counts(normalize=True)
     assert parts[["fit", "stop", "held_out"]].to_numpy() == pytest.approx(np.array([0.6, 0.2, 0.2]), abs=0.03)

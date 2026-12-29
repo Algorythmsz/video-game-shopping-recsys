@@ -1,4 +1,4 @@
-"""Exercise 7-13. The shopping assistant: requests in words, filters in code, the reordering of week 7 inside."""
+"""7-13: the shopping assistant. Requests in words, filters in code, and the reordering from week 7 inside."""
 
 import dataclasses
 import logging
@@ -69,15 +69,15 @@ class Session:
 
     profile: TasteProfile
     catalog: Mapping[str, Product]
-    recommend: Callable[[str, int], list[str]]  # (user_id, k) -> product ids, best first. Your recommender API
+    recommend: Callable[[str, int], list[str]]  # (user_id, k) -> product ids, best first. the recommender API
     reorder: Callable[[TasteProfile, list[str]], Ordering]  # one of the methods of weeks 6 and 7
     search_reviews: Callable[[str, str], Sequence[Review]]  # (question, product_id) -> reviews
-    # the state below belongs to the current request, except pending
+    # everything below is about the current request, except pending
     conditions: Conditions = field(default_factory=Conditions)
     offered: list[str] = field(default_factory=list)
     seen_reviews: dict[str, Review] = field(default_factory=dict)
     shown: list[Pick] | None = None
-    pending: TasteArgs | None = None  # a taste that waits for the customer's yes
+    pending: TasteArgs | None = None  # a taste waiting for the customer's yes
 
     def start_request(self) -> None:
         self.conditions, self.offered, self.seen_reviews, self.shown = Conditions(), [], {}, None
@@ -85,19 +85,19 @@ class Session:
     def find(self, arguments: FindArgs) -> dict:
         """Tool. Find products that meet the conditions, in the order of the customer's taste.
 
-        1. self.conditions = tighten(self.conditions, arguments.conditions). A limit stated once stays for the
-           whole request, even if the LLM leaves it out in a second search.
+        1. self.conditions = tighten(self.conditions, arguments.conditions). If the customer names a limit once,
+           it stays for the whole request, even if the LLM leaves it out in a second search.
         2. With words: the pool is find_products(catalog, words, N_POOL).
            Without words (null or only whitespace): the pool is self.recommend(user_id, N_POOL).
         3. Keep what filter_products allows, then only the first 20.
-        4. Reorder these with self.reorder(self.profile, ids). Do not call it with an empty list.
+        4. Reorder these with self.reorder(self.profile, ids). Don't call it with an empty list.
         5. Take the first N_SHOWN, add those that are new to self.offered, and return product_facts for them plus
            "n_unknown": the number filter_products reported.
         """
         raise NotImplementedError  # TODO 7-13.1
 
     def read_reviews(self, arguments: ReviewArgs) -> dict:
-        """Tool. This is finished code."""
+        """Tool. (given)"""
         if arguments.product_id not in self.offered:
             raise ToolError("find this product with find_products first")
         found = self.search_reviews(arguments.question, arguments.product_id)
@@ -109,7 +109,7 @@ class Session:
         }
 
     def show(self, arguments: ShowArgs) -> dict:
-        """Tool. The self-check runs here, so the LLM hears about a mistake and can correct it. Finished code."""
+        """Tool. The self-check runs in here, so the LLM hears about a mistake and can fix it. (given)"""
         problems = find_problems(
             arguments.picks, self.catalog, self.offered, self.conditions, self.seen_reviews
         )
@@ -119,7 +119,7 @@ class Session:
         return {"ok": True}
 
     def propose(self, arguments: TasteArgs) -> dict:
-        """Tool. Nothing is saved here. This is finished code."""
+        """Tool. It doesn't save anything yet. (given)"""
         self.pending = arguments
         return {"ok": True, "note": "The app now asks the customer. It is not saved yet."}
 
@@ -134,16 +134,16 @@ class Session:
 
 
 def resolve_pending(session: Session, confirmed: bool) -> bool:
-    """Handle the customer's click on yes or no. Return True if the profile changed.
+    """The customer clicked yes or no. Return True if the profile changed.
 
-    Only the screen calls this. It is not a tool: otherwise the LLM could say yes for the customer.
+    Only the page calls this. If it were a tool, the LLM could say yes for the customer.
 
     - Without session.pending do nothing and return False. Otherwise set session.pending to None in any case.
     - If confirmed is False, or a taste with the same text (ignoring case and outer spaces) and the same
       polarity exists, leave the profile alone and return False.
     - Otherwise put a new profile into session.profile with the taste added at the end:
       Taste(text, polarity, review_id=None, quote=""). Its status becomes "ok", so that a customer without
-      reviews gets personal results from now on. Profiles are frozen: use dataclasses.replace.
+      reviews gets personal results from now on. Profiles are frozen, so use dataclasses.replace.
     """
     raise NotImplementedError  # TODO 7-13.2
 
@@ -152,7 +152,7 @@ def resolve_pending(session: Session, confirmed: bool) -> bool:
 class Answer:
     text: str
     picks: tuple[Pick, ...] = ()
-    fallback: str | None = None  # why the ordinary recommendations are shown
+    fallback: str | None = None  # why we show the ordinary recommendations
 
 
 def answer(session: Session, messages: list[dict], llm, max_turns: int = 8) -> Answer:
@@ -161,9 +161,9 @@ def answer(session: Session, messages: list[dict], llm, max_turns: int = 8) -> A
     1. session.start_request(), then run_agent with
        SYSTEM_PROMPT.format(platforms=...), where ... is ", ".join of all platforms in the catalog, sorted and
        without repeats. Use the tools of the session and max_turns.
-    2. Return Answer(text, the shown picks or ()). An answer without products is fine: "nothing under $5 fits".
+    2. Return Answer(text, the shown picks or ()). An answer without products is fine, like "nothing under $5 fits".
     3. If anything fails, return a fallback. The reason is str(error) for AgentStopped and the class name for
-       every other Exception. Log the others with logger.exception, except LLMError, which is only an outage.
+       every other Exception. Log the others with logger.exception, except LLMError, that's only an outage.
 
     The fallback:
     - cut messages back to the length before this request, so the customer's last message goes too. An open
