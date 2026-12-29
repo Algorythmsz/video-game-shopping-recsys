@@ -35,6 +35,8 @@ bash scripts/download_data.sh                   # everything, about 1 GB
 python scripts/prepare_data.py
 ```
 
+The first command fails right away, and it's supposed to. You'll see five failed tests and `NotImplementedError  # TODO 0-1.1` or `0-1.2`, because the two functions in `ratings.py` are still empty. Write `load_ratings` first and most of them pass, then `summarize_ratings`. The other weeks start the same way.
+
 Try the real download on the first day. We've only used made-up data so far, so if something is broken we want to know early.
 
 Once both parts are done we swap. The recommender side reads the requirements and sends back anything you can't answer with yes or no. The AI side runs the tests, picks one user, and counts their ratings in the file by hand to see if the loader gets the same number.

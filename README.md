@@ -49,7 +49,7 @@ python3 -m venv .venv
 source .venv/bin/activate
 pip install -r requirements.txt -c constraints.txt
 
-python scripts/make_sample_data.py     # small invented shop, no download needed
+python scripts/make_sample_data.py     # small made-up shop, no download needed
 python scripts/course.py               # which exercises are done
 python scripts/course.py check 1       # tests for week 1
 ```
@@ -57,6 +57,14 @@ python scripts/course.py check 1       # tests for week 1
 Most tests fail at first, and that's fine. The functions we haven't written yet raise `NotImplementedError  # TODO ...`. CI only runs the tests of exercises that are finished.
 
 If you want to follow along, start with [week 1](weeks/week1.md).
+
+You can also let a coding agent guide you. Open the repo in it and paste this:
+
+```text
+Read AGENTS.md and coach me through this course. Ask me which side I'm on, then find my next exercise.
+```
+
+[`AGENTS.md`](AGENTS.md) tells it to explain and give hints, and to leave the exercises to you.
 
 ## The eight weeks
 
@@ -93,6 +101,7 @@ We put the first simple version online in week 4, before the model is any good. 
 | [`notes/`](notes/README.md) | Results and the final report |
 | [`project/`](project/README.md) | Goals, decision log, costs, A/B test design |
 | [`deploy/`](deploy/README.md) | Dockerfile and Kubernetes files |
+| [`AGENTS.md`](AGENTS.md) | Instructions for a coding agent that helps you through the course |
 | `course.json` | Exercises, owners and weeks. `scripts/course.py` reads it |
 
 There are four requirements files so the Docker image stays small: `requirements.txt` for the basics and the tests, `-api` for the web service, `-models` for training and `-ai` for the AI part. `constraints.txt` pins the versions.
