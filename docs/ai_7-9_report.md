@@ -1,13 +1,10 @@
-# Exercise 7-9. The report: adopt, adopt with conditions, or hold
+# 7-9: Do we switch it on?
 
-**Week 8, 3 hours. Together**  
-**You write:** `verdict`, `blind_sheet` in `src/gamerec/ai/report.py`, and the report in `notes/ai/report.md`  
-**Needs first:** the table of 7-5  
-**Check:** `pytest tests/ai/test_7_9_report.py`
+*Week 8, together, about 3 hours. Code: `verdict` and `blind_sheet` in [`report.py`](../src/gamerec/ai/report.py), and the report in `notes/ai/report.md`. Tests: `python scripts/course.py check 7-9`. You need the table from 7-5.*
 
-## The idea
+We have a table now, but somebody still has to say "we switch this on" or "we don't". We wrote the limits down before the test run, so we can't bend them now.
 
-A table is not a decision. Somebody has to say "we switch this on" and stand by it. The rule is written down **before** the result is known, so that nobody can bend it afterwards.
+`verdict` goes through these questions in this order:
 
 | Question | If no | If yes |
 |---|---|---|
@@ -17,44 +14,44 @@ A table is not a decision. Somebody has to say "we switch this on" and stand by 
 | Is it fast enough while someone waits? | with conditions: compute_in_advance | next |
 | Is the average gain large enough? | with conditions: gain_uncertain | adopt |
 
-"Not proven" and "too small" are different. The first says you need more customers, the second says you can stop.
+Don't mix up "not proven" and "too small". With the first one you need more customers. With the second you can stop.
 
-Compare each version with the step above it. By the same rule, read the row of the agent as "what did looking up reviews add to one call?"
+Every version gets compared with the step above it. So the agent's row really asks what looking up reviews added to a single call.
 
-## Read the reasons without knowing who wrote them
+## Reading the reasons blind
 
-NDCG does not see whether a reason is convincing. `python scripts/ai_compare.py sheet` writes the first five products and reasons of each version for 20 customers, with letters instead of names. Grade first, then open the key. The version without reasons is easy to recognise, so compare mainly reordering 2 with 3.
+NDCG can't tell whether a reason is convincing. This command writes the first five products and the reasons of each version for 20 customers, with letters where the names would be:
 
-## Options
+```bash
+python scripts/ai_compare.py sheet
+```
 
-| Question | Options | Chosen and why |
+Grade first, then open the key. You'll recognise the version without reasons right away, so mostly look at reordering 2 against 3.
+
+## What we decided
+
+| Question | Options | Ours, and why |
 |---|---|---|
-| The limits | After the result, **before it** | Otherwise every result is a success |
-| Format | Slides, **one page plus the table** | A manager reads one page |
-| A weak result | Leave it out, **report it** | "We tested an agent and did not switch it on, here is why" is a strong interview answer |
+| When to set the limits | After the result, or before | Before. Otherwise every result is a success |
+| Format | Slides, or one page plus the table | One page. That's what a manager will actually read |
+| A weak result | Leave it out, or report it | Report it. "We tested an agent and didn't switch it on, here's why" is a good answer in an interview |
 
-## Steps
+## What to do
 
-1. `verdict` (25 min), `blind_sheet` (30 min).
-2. Grade the sheet separately. (40 min)
-3. Fill in `notes/ai/report.md`. The recommender owner checks every number against the table, the AI tools owner every quoted example. (75 min)
-4. The recommender owner writes a verdict without seeing the other's. Compare. (10 min)
+About an hour for the code and 40 minutes to grade the sheet, each on our own. Then fill in `notes/ai/report.md`. The recommender side checks every number against the table and the AI side checks every example. Describe reviews in your own words, because we can't publish them.
 
-Do not publish review texts in the report. Describe them in your own words.
+At the end the recommender side writes down a verdict without looking at the other one, and we compare.
 
-## When it fails
+Be careful with sentences like "offline NDCG rose, so sales will rise". We didn't measure that. Say what an A/B test would have to show. And look at the limits once more: would we pay for this with our own money?
 
-- Limits written so low that everything passes. Ask: would we pay for this with our own money?
-- "Offline NDCG rose, so sales will rise." You have not measured that. Say what an A/B test would have to show.
+## If you're stuck
 
-## Hints (one at a time)
-
-1. The order of the checks is the whole exercise. Return early.
+1. It's all about the order of the checks. Return early.
 2. Use one random generator for the whole sheet. A new one per customer with the same seed would give everyone the same letters.
-3. `chr(ord("A") + i)` gives the letters.
+3. `chr(ord("A") + i)` gives you the letters.
 
 ## Interview questions
 
-- Explain your decision in one minute to someone who has never heard of NDCG.
+- Explain your decision in one minute to somebody who has never heard of NDCG.
 - What would have to change for a different verdict?
 - Where was AI not needed?

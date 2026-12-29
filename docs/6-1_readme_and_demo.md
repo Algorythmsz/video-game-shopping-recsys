@@ -1,36 +1,37 @@
-# Exercise 6-1. README and a three-minute demo (about 2 hours)
+# 6-1: README and demo
 
-**You write:** the project's own README and a short script for the demo.  
-**Needed first:** the report from exercise 7-9.
+*Week 8, together, about 2 hours. You need the report from 7-9.*
 
-## README
+Most people will spend a minute on this repo. We want them to understand what we did and what came out of it, and to be able to run it if they care.
 
-Copy this one to `docs/setup.md`, then write a new `README.md` for visitors, in this order:
+## The README
 
-1. One sentence: what it does and for whom.
-2. A picture or a short recording of the assistant. **Use the invented sample data for it, not real reviews.**
-3. The main result: the table of the four ways to order, with intervals, response time and cost. Include the rows where AI lost.
-4. How it is built: one diagram.
-5. Who built what, and what you built together. Link two pull requests each.
-6. What the data cannot show.
-7. How to run it in ten minutes, on the sample data.
+The current one is written for the two of us. Move it to `docs/setup.md` and write a new one for visitors. It should have:
 
-Then someone who has never seen the project follows step 7 while you watch and say nothing. Write down where they get stuck.
+1. One sentence on what this does and for whom
+2. A picture or short recording of the assistant, made with the made-up shop, because we can't show real reviews
+3. The table from week 7 with intervals, response time and cost, including the rows where AI lost
+4. One diagram of how it's built
+5. Who built what, and what we did together, with two pull requests each
+6. What this data can't show
+7. How to run it on the made-up shop in ten minutes
 
-## Demo, three minutes
+Then give it to somebody who has never seen the project and watch them do number 7. Don't help. Write down where they get stuck.
 
-| Time | Show |
+## The demo, three minutes
+
+| Time | What to show |
 |---|---|
 | 0:00 | The problem: same five stars, different reasons |
 | 0:30 | The public recommendation URL |
 | 1:00 | One request in words, with the review behind each reason |
-| 2:00 | One thing that goes wrong, and what the service does then |
-| 2:30 | The table, and your verdict |
+| 2:00 | Something going wrong, and what the service does then |
+| 2:30 | The table, and what we'd recommend |
 
-Have a recording ready in case the network fails.
+Record it once in case the network fails on the day.
 
-## Before you share it
+## Before anybody sees it
 
-- [ ] No keys, private addresses or real reviews in the files, pictures or old commits
-- [ ] Every number has the command that produces it
-- [ ] Limits are named before someone asks
+- [ ] no keys, private addresses or real reviews in the files, the pictures or old commits
+- [ ] every number has the command that produces it
+- [ ] the limits are in there, so nobody has to ask

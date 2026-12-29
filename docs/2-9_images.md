@@ -1,32 +1,22 @@
-# Exercise 2-9. Pictures of products (about 2 hours)
+# 2-9: Product pictures
 
-**You write:** `join_content` and `search_images` in `src/gamerec/images.py`  
-**Needed first:** nothing for the tests. The scripts need `scripts/prepare_data.py`, and 7-1 for the training run.  
-**Check:** `python scripts/course.py check 2-9`  
-**Read first:** the CLIP and SigLIP parts of [Embeddings explained](embeddings.md)
+*Week 5, AI side, about 2 hours. Code: `join_content` and `search_images` in [`images.py`](../src/gamerec/images.py). Tests: `python scripts/course.py check 2-9`. The scripts need `prepare_data.py`, and 7-1 for the training run.*
 
-## The idea
+If we run out of time this week, this is the exercise we drop. Two-Tower works without it.
 
-CLIP was trained on pictures together with their captions. It puts both in the same space, so "racing wheel with pedals" lands near pictures of racing wheels. You use it twice: as extra knowledge for the Two-Tower model, and to find pictures with words.
-
-## Options
+CLIP was trained on pictures together with their captions, and it puts both into the same space. So the text "racing wheel with pedals" lands near pictures of racing wheels. We use that in two ways, as extra information for Two-Tower, and to search pictures with words. The background is in the CLIP part of [embeddings](embeddings.md).
 
 | Model | Good | Bad |
 |---|---|---|
-| **CLIP ViT-B/32** | Small, works on a laptop, one line to load | English only, older |
-| [SigLIP 2](https://huggingface.co/google/siglip2-base-patch16-224) | Usually better, many languages | A little more code. A good second experiment |
-| [DINOv3](https://huggingface.co/facebook/dinov3-vitb16-pretrain-lvd1689m) | Very good at looks | Cannot be searched with words |
+| CLIP ViT-B/32 (we use this) | Small, runs on a laptop, loads with one line | English only, and older |
+| [SigLIP 2](https://huggingface.co/google/siglip2-base-patch16-224) | Usually better, many languages | A bit more code. Good second experiment |
+| [DINOv3](https://huggingface.co/facebook/dinov3-vitb16-pretrain-lvd1689m) | Very good at how things look | You can't search it with words |
 
-| How to join text and picture | Good | Bad |
-|---|---|---|
-| **Side by side, plus a yes/no "has a picture"** | Nothing is lost, and the network learns the weights | Longer vectors |
-| Average of the two | Short | Only possible if both have the same length and space |
+We also have to put the text vector and the picture vector together somehow. You could average them, but that only works if both have the same length and come from the same space, and ours don't. So we put them side by side and add one more number that says whether there's a picture at all. The vectors get longer, but nothing is lost and the network can work out how much to trust each part.
 
-## Steps
+## What to do
 
-1. Write both functions. (1 h)
-2. Compute the vectors for 5,000 products, then search with five phrases. (45 min, mostly waiting)
-3. Write two sentences in [`notes/05_candidates.md`](../notes/05_candidates.md): how many links failed, and which search surprised you. (15 min)
+Write both functions, about an hour. Then compute the vectors for 5,000 products and search with five phrases:
 
 ```bash
 pip install -r requirements-ai.txt -c constraints.txt
@@ -34,16 +24,16 @@ python scripts/embed_images.py --max-products 5000
 python scripts/embed_images.py --search "racing wheel with pedals"
 ```
 
-The pictures belong to others. The script keeps only the vectors, never the pictures. The model download and this script were not tried on the real links while the course was built, so report what fails.
+Write two sentences in [`notes/05_candidates.md`](../notes/05_candidates.md), one on how many links were dead and one on the search that surprised you.
 
-**Short on time?** Drop this exercise first. `--content text` works without it.
+The pictures aren't ours, so the script only keeps the vectors. We haven't tried the script or the model download with the real links yet.
 
-## Hints
+## If you're stuck
 
-1. Most products will have no picture vector. The network must be able to tell "no picture" from "a picture whose numbers are zero". What is the last column for?
+1. Most products won't have a picture vector. The network needs to tell "no picture" from "a picture whose numbers happen to be zero". That's what the last column is for.
 2. If all vectors have length 1, the dot product is the cosine.
 
 ## Interview questions
 
-- What can a picture tell you about a game that its description does not? And about a controller?
-- Why can you not compare a CLIP vector with a vector from another text model?
+- What can a picture tell you about a game that the description doesn't? And about a controller?
+- Why can't you compare a CLIP vector with one from a different text model?

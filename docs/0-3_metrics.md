@@ -1,62 +1,58 @@
-# Exercise 0-3. Recall@K and NDCG@K (about 2 hours)
+# 0-3: Recall@K and NDCG@K
 
-**You write:** `recall_at_k`, `ndcg_at_k` and `evaluate` in `src/gamerec/metrics.py`  
-**Needed first:** nothing.  
-**Check:** `pytest tests/test_metrics.py`
+*Week 2, AI side, about 3 hours. Code: `recall_at_k`, `ndcg_at_k` and `evaluate` in [`metrics.py`](../src/gamerec/metrics.py). Tests: `python scripts/course.py check 0-3`*
 
-## Recall@K: how many of the right answers did you find?
+Say a model gives us ten games for somebody. Later we find out which games that person really liked. How good was the list? We use two numbers for this, because we ask two different questions.
+
+Recall@K asks how many of the right games we found:
 
     Recall@K = (relevant items in the top K) / (all relevant items)
 
-It ignores order. It is used when narrowing thousands of products down to candidates, because at that point not missing anything is what matters.
+It doesn't care about the order. We use it for the step that cuts thousands of products down to 100, where the only thing that matters is not losing the good ones.
 
-## NDCG@K: did you put the right answers first?
+NDCG@K asks whether the right games were near the top. People look at the first few items and rarely scroll, so a hit at rank 1 counts more than one at rank 9:
 
     DCG@K  = sum of 1 / log2(r + 1) for each rank r that holds a relevant item
     IDCG@K = the DCG@K you would get with all relevant items at the very top
     NDCG@K = DCG@K / IDCG@K
 
-Users look at the top more, so lower ranks earn less. It is used in the ranking stage, which decides the final order.
+We use it whenever the order is the point, so for the ranking model and for the comparison in week 7.
 
-## Options
+There are others, and it's good to know why we didn't take them:
 
-| Metric | Answers | Why not as the main one here |
+| Metric | What it asks | Why it isn't our main one |
 |---|---|---|
-| Precision@K | How many of the K were right? | Most users have only one or two right answers, so it is always close to 0 |
-| Hit rate@K | Was at least one right? | Treats finding one of five like finding all five |
-| **Recall@K** | How many of the right ones did we find? | Used for candidates |
-| **NDCG@K** | Were they near the top? | Used for ordering |
-| RMSE of the stars | How close is the predicted rating? | A shop shows a list, not a predicted number of stars |
+| Precision@K | How many of the K were right? | Most users have one or two right answers, so it's always close to 0 |
+| Hit rate@K | Was at least one right? | Finding one of five counts the same as finding all five |
+| RMSE of the stars | How close is the predicted rating? | A shop shows a list. Nobody sees the predicted number of stars |
 
-## Work it out by hand
+## An example by hand
 
-The recommendations are `["B10", "B20", "B30", "B40"]`, the relevant items are `{"B10", "B30", "B99"}` and K is 3.
+We recommend `["B10", "B20", "B30", "B40"]`, the person liked `{"B10", "B30", "B99"}`, and K is 3.
 
 | Rank | Product | Relevant? | 1 / log2(r + 1) |
 |---|---|---|---|
-| 1 | B10 | Yes | 1.0000 |
-| 2 | B20 | No | 0.6309 |
-| 3 | B30 | Yes | 0.5000 |
+| 1 | B10 | yes | 1.0000 |
+| 2 | B20 | no | 0.6309 |
+| 3 | B30 | yes | 0.5000 |
 
 - Recall@3 = 2 / 3 = 0.6667
 - DCG@3 = 1.0 + 0.5 = 1.5
 - IDCG@3 = 1.0 + 0.6309 + 0.5 = 2.1309
 - NDCG@3 = 1.5 / 2.1309 = 0.7039
 
-Before you write any code, calculate the case where K is 2 yourself.
+Do the same for K = 2 on paper before you write any code.
 
-## Hints (take one at a time when stuck)
+The file also has two finished functions, `relevant_products` and `paired_bootstrap`. The first one decides what a right answer is (liked later, not rated before). The second one says whether the difference between two models could just be luck. Every table in this project goes through them, so have a look.
+
+## If you're stuck
 
 1. `enumerate(..., start=1)` counts ranks from 1.
-2. The number of terms in IDCG is not always the number of relevant items, and not always K. With 5 relevant items and K = 3, how many slots can you fill?
-3. `evaluate` has to loop over `relevant`, not `recommendations`. Leaving out users you failed to serve makes the score look better.
-
-## Also in this file
-
-`relevant_products` and `paired_bootstrap` are finished. The first decides what a right answer is: liked later, and not rated before. The second tells you whether a difference between two models is larger than luck. Read both, because every table in this project uses them.
+2. IDCG doesn't always have K terms, and it doesn't always have one per relevant item either. With 5 relevant items and K = 3, how many places can you fill?
+3. `evaluate` has to loop over `relevant`, not over `recommendations`. If you skip the users you had no list for, the score looks better than it is.
 
 ## Interview questions
 
-- Why measure candidate generation with Recall and ranking with NDCG?
-- What is the highest possible Recall@K for a user with more than K relevant items?
-- A game the person would have loved but never bought counts as a wrong answer. How does that distort the metrics?
+- Why Recall for finding candidates and NDCG for ranking?
+- What's the highest Recall@K you can get for a user with more than K relevant items?
+- A game the person would have loved but never bought counts as wrong. What does that do to the metrics?

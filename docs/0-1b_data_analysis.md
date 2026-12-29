@@ -1,41 +1,35 @@
-# Exercise 0-1b. One page of data analysis (about 2 hours)
+# 0-1b: A page about the data
 
-**You write:** the second section of [`notes/01_data.md`](../notes/01_data.md). There is no code to hand in.  
-**Needed first:** exercise 0-1, or your own `pandas.read_csv`.
+*Week 2, AI side, about 2.5 hours. No code to hand in, you fill in the second part of [`notes/01_data.md`](../notes/01_data.md).*
 
-## Why it matters
+You could make fifty plots of this dataset. We only want to know one thing: what in here could mislead us later?
 
-The page answers one question: **what in this data could mislead us later?** Plots without that question are decoration.
+First build the clean tables. This needs the full download, about 1 GB, so start it and do something else.
 
-## Steps
+```bash
+bash scripts/download_data.sh
+python scripts/prepare_data.py
+```
 
-1. Build the clean tables. This needs the full download, about 1 GB. (30 min, mostly waiting)
+`prepare_data.py` prints a few shares, for example how many products have a price. Then answer the questions in the note, one or two lines each. These are the ones we care about, and why:
 
-   ```bash
-   bash scripts/download_data.sh
-   python scripts/prepare_data.py
-   ```
-
-2. Answer the questions in the note, one or two lines each. (1 h)
-3. Read 30 reviews with 5 stars and 30 with 1 or 2 stars. Do they talk about the game, or about the delivery? (30 min)
-
-## What to look at
-
-| Question | Why we ask |
+| Question | Why |
 |---|---|
-| How many ratings does the median user have? And the median product? | Models fail quietly for people and products with little history |
-| What share of ratings are 4 or 5 stars? | It is our definition of "liked" |
-| How many users in the test period appear for the first time? | Only popular products can be shown to them |
-| How many products have a platform, a price, a description, a picture? | Filters, embeddings and the assistant depend on them |
-| How long is a typical review? | The taste text in week 6 can only be as good as these texts |
+| How many ratings does the median user have? The median product? | Models get quietly bad for people and products with little history |
+| How many ratings are 4 or 5 stars? | That's our definition of "liked" |
+| How many users show up for the first time in the test period? | All we can show them is popular products |
+| How many products have a platform, a price, a description, a picture? | The filters, the embeddings and the assistant need them |
+| How long is a normal review? | The taste text in week 6 can only be as good as what people wrote |
 
-`prepare_data.py` prints the shares. It recognises the platform from the categories, or else from the title. Check 20 products by hand: is it right?
+The platform is guessed from the categories, and from the title if that fails. Take 20 products and check by hand if the guess is right.
 
-## What was left out on purpose
+After that, read some reviews. Thirty with 5 stars, thirty with 1 or 2. It takes half an hour and you'll learn more than from the plots. Are people talking about the game, or about the delivery?
 
-`average_rating`, `rating_number`, `bought_together` and `helpful_vote` are not in the clean tables. They were collected in 2023, after the test period. Whoever sees them knows which products became popular later. `price` is from 2023 too. It stays for the price filter, but no model uses it.
+## What we threw away
+
+`average_rating`, `rating_number`, `bought_together` and `helpful_vote` aren't in the clean tables. They were collected in 2023, after our test period, so a model that sees them already knows which products became popular. The price is from 2023 as well. We keep it for the price filter, but no model gets to see it.
 
 ## Interview questions
 
-- Which column would have made our scores look great and be wrong?
-- What does this dataset not tell us that a real shop would know?
+- Which column would have given you great scores that were wrong?
+- What would a real shop know that this dataset doesn't tell you?

@@ -1,21 +1,21 @@
-# Data formats: the contract between the two parts
+# Data formats
 
-You work in separate areas and meet at these files. If one side is not ready, the other continues with invented data in the same format: `python scripts/make_sample_data.py`.
+We work on two separate parts, and these files are where they meet. If one side isn't ready, the other keeps going with made-up data in the same format (`python scripts/make_sample_data.py`). If you want to change a format, tell the other one first.
 
 IDs are strings. Times are whole milliseconds in UTC. "Before" always means strictly earlier.
 
 | File | Written by | Read by |
 |---|---|---|
 | `data/processed/products.parquet`, `reviews.parquet`, `image_links.parquet` | `scripts/prepare_data.py` | everybody |
-| `artifacts/product_text_vectors.npz` | AI tools, exercise 7-1 | Two-Tower, reordering 1 |
-| `artifacts/product_image_vectors.npz` | AI tools, exercise 2-9 | Two-Tower |
+| `artifacts/product_text_vectors.npz` | AI tools, 7-1 | Two-Tower, reordering 1 |
+| `artifacts/product_image_vectors.npz` | AI tools, 2-9 | Two-Tower |
 | `artifacts/candidates/<period>/<name>.parquet` | recommender, 100 per user | ranking model |
-| `artifacts/eval_cases.parquet` | recommender, exercise 3-2 | taste text, comparison |
-| `artifacts/candidates_top20.parquet` | recommender, exercise 3-2 | reordering, comparison |
-| `artifacts/valid/` | recommender, exercise 3-2 | the same two files for **tuning** prompts and settings |
-| `artifacts/tastes.jsonl` | AI tools, exercise 7-4 | reordering, assistant |
+| `artifacts/eval_cases.parquet` | recommender, 3-2 | taste text, comparison |
+| `artifacts/candidates_top20.parquet` | recommender, 3-2 | reordering, comparison |
+| `artifacts/valid/` | recommender, 3-2 | the same two files for tuning prompts and settings |
+| `artifacts/tastes.jsonl` | AI tools, 7-4 | reordering, assistant |
 | `artifacts/recommendations.jsonl` | `scripts/export_recommendations.py` | the API |
-| `results/reordering/orders.jsonl` | together, exercise 7-5 | the comparison table |
+| `results/reordering/<period>/<method>.jsonl` | together, 7-5 | the comparison table |
 
 ## Tables
 
@@ -33,8 +33,10 @@ IDs are strings. Times are whole milliseconds in UTC. "Before" always means stri
 
 **orders**, one JSON object per user, method and run: `user_id`, `method` (`ranking`, `embedding`, `one_call` or `agent`), `shuffle_seed`, `product_ids` (the same 20 in a new order), `reasons`, `fallback`, `seconds`, `calls`, `input_tokens`, `output_tokens`, `usd`.
 
-## Three rules that keep the comparison fair
+## Keeping the comparison fair
 
-1. **The same moment for everybody.** `history_end_ms` is the start of the period. Neither the recommender nor the taste text sees anything later. If the AI saw newer reviews, it would win by knowing more, not by understanding better.
-2. **No answers in the search.** When the agent looks up reviews during the comparison, it sees only reviews from before `target_time_ms`, and never the user's own review of the hidden product.
-3. **Tune on `artifacts/valid/`, test once.** The users there were not used to train the ranking model.
+Everybody stops at the same moment. `history_end_ms` is the start of the period, and neither the recommender nor the taste text gets to see anything after it. If the AI saw newer reviews it would win because it knows more, and we'd think it understands better.
+
+The agent can't look up the answer. During the comparison it only sees reviews from before `target_time_ms`, and never the user's own review of the hidden product.
+
+Prompts and settings are tuned on `artifacts/valid/`, and the test runs once. The users in there weren't used to train the ranking model.

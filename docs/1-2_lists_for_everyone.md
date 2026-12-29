@@ -1,26 +1,18 @@
-# Exercise 1-2. A list for every user, compared with popularity (about 4 hours)
+# 1-2: A list for every user
 
-**You write:** `recommend_top_k` in `src/gamerec/als.py`  
-**Needed first:** exercise 1-1 for one test and for the script.  
-**Check:** `python scripts/course.py check 1-2`
+*Week 3, recommender side, about 2.5 hours. Code: `recommend_top_k` in [`als.py`](../src/gamerec/als.py). Tests: `python scripts/course.py check 1-2`. The script and one test need 1-1.*
 
-## Why it matters
+ALS leaves us with vectors, but the service needs lists. In principle that's easy, you score every product for every user and take the best ones. In practice that's 2.5 billion scores, about 20 GB. So we go through the users in batches and only keep the top of each row.
 
-The model gives you vectors. The service needs lists. 95,000 users times 26,000 products are 2.5 billion scores, about 20 GB. So you compute them in batches and keep only the best of each row.
+How do you get the best 100 out of 26,000?
 
-## Options for finding the top k
-
-| Way | Good | Bad |
+| | Good | Bad |
 |---|---|---|
-| Sort every row | Simple | Sorts 26,000 numbers to use 100 |
-| **`np.argpartition`, then sort the k** | Much faster | The k best come out unsorted, so one more step |
-| Approximate search (FAISS HNSW, a vector database) | Fast with millions of products | Misses some, and is one more thing to run. Not needed for 26,000 |
+| Sort the whole row | Simple | Sorts 26,000 numbers to use 100 of them |
+| `np.argpartition`, then sort those k (we use this) | Much faster | The k best come out unsorted, so there's one more step |
+| Approximate search (FAISS HNSW, a vector database) | Fast with millions of products | Misses some, and it's one more thing to run. We don't need it for 26,000 |
 
-## Steps
-
-1. Write `recommend_top_k` and pass the tests. (2 h)
-2. Choose the settings on the validation period. Limit yourself to six runs: `--reg` and `--alpha`, each at 1, 10 and 100, but not all combinations. Write down why you tried each one. (1 h)
-3. Score the test period once, publish the lists and fill in [`notes/03_als.md`](../notes/03_als.md). (1 h)
+Once the tests pass, pick the settings on the validation period. Three runs are enough. Try `--reg` and `--alpha` at values like 1, 10 and 100, and write down why you tried each one. Then score the test period once with the winner and publish the lists:
 
 ```bash
 python scripts/train_als.py --reg ... --alpha ... --period test
@@ -28,16 +20,16 @@ python scripts/compare_candidates.py popular als --period test
 python scripts/export_recommendations.py als       # writes artifacts/recommendations.jsonl for the API
 ```
 
-`export_recommendations.py` takes the names of the products from `scripts/prepare_data.py`.
+The export takes the product names from `scripts/prepare_data.py`, so run that first. The scores go into [`notes/03_als.md`](../notes/03_als.md).
 
-## Hints (one at a time, when stuck)
+## If you're stuck
 
-1. The score matrix of one batch is `users @ items.T`.
-2. Set the scores of rated products to minus infinity. Then they can only be picked when nothing else is left, and you can drop them at the end.
-3. `np.argpartition` needs a k that is smaller than the number of columns.
+1. The scores of one batch are `users @ items.T`.
+2. Set the scores of products they've rated to minus infinity. Then those only get picked when there's nothing else, and you can drop them at the end.
+3. `np.argpartition` wants a k that's smaller than the number of columns.
 
 ## Interview questions
 
-- Why remove rated products before taking the top k and not after?
-- When would you compute lists on request instead of in advance?
-- What must happen when a customer buys something between two nightly runs?
+- Why do you remove rated products before taking the top k and not after?
+- When would you compute lists on request?
+- Somebody buys something between two nightly runs. What should happen?

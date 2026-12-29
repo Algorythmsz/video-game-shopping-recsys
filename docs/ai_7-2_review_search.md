@@ -1,71 +1,61 @@
-# Exercise 7-2. Search reviews by word and by meaning
+# 7-2: Searching reviews
 
-**Week 5, 4 hours. Owner: AI tools.**  
-**You write:** `bm25_scores`, `fuse`, `ReviewSearch.search` in `src/gamerec/ai/review_search.py`  
-**Needs first:** 7-6. For the vector part on real data also 7-1  
-**Check:** `pytest tests/ai/test_7_2_review_search.py`
+*Week 5, AI side, about 4 hours. Code: `bm25_scores`, `fuse` and `ReviewSearch.search` in [`review_search.py`](../src/gamerec/ai/review_search.py). Tests: `python scripts/course.py check 7-2`. You need 7-6 first, and 7-1 for the vector part on real data.*
 
-## What is missing without it
+A popular game has thousands of reviews and the agent has room for about three. So if the question is "is it fun to play alone?", which three?
 
-A popular game has thousands of reviews. The agent has room for three. Which three answer "is it fun to play alone?"
+There are two ways to look for them, and we build both. BM25 looks for the words of the question. Rare words count more ("split" says more than "game"), repeating a word helps less each time, and long texts get pulled down a bit because they contain more words by chance. Vector search compares meaning, so it can find "no friends needed" when you ask for "alone", even though no word matches.
 
-## The idea
+You can also combine them. Their scores are on different scales, so adding them up makes no sense. Reciprocal rank fusion only looks at positions and gives each result `1 / (60 + rank)` per list. Say keyword search finds A, B and vector search finds B, C. Then A gets 1/61, B gets 1/62 + 1/61 and C gets 1/62, and the order is B, A, C.
 
-**BM25 (keyword).** A text scores when it contains the words of the question.
-- Rare words count more. "split" says more than "game".
-- Repeating a word helps less each time.
-- Long texts are pulled down a little, because they contain more words by chance.
+Filter before you score. If you score everything and filter the top 5 afterwards you might be left with one result. Also, reviews that should be hidden would still have changed how rare each word is.
 
-**Vectors (meaning).** The question and the reviews are embedded, and the closest win. "No friends needed" can be found with "alone", although no word matches.
+## Is this RAG?
 
-**Both.** The two scores have different scales, so do not add them. **Reciprocal rank fusion** uses only positions: `1 / (60 + rank)` from each list.
+Yes, it's retrieval followed by an LLM. In classic RAG every question triggers one search. In our case the agent decides whether to search, what for, and how often. It's more flexible, but every search means another LLM call, and in 7-5 we find out if that pays off.
 
-By hand: keyword finds A, B. Vectors find B, C. A gets 1/61, B gets 1/62 + 1/61, C gets 1/62. The order is B, A, C.
+| | Good | Bad |
+|---|---|---|
+| BM25 (start here) | Exact names, no model, you can explain every score | Misses other wordings |
+| Vectors (we compare) | Finds other wordings | Weak on names, numbers and negation |
+| Both, fused (we compare) | Often steadier than either alone | A bad list drags down a good one |
+| A reranking model on the top 20 | Usually more precise | One more model to run |
+| Elasticsearch or a vector database | Many users, many updates | A server to look after. We only ever search one product's reviews at a time |
 
-**Filter first, then score.** If you score everything and filter the top 5 afterwards, perhaps one result is left. And hidden reviews would still have changed how rare each word is.
+We write BM25 ourselves because it's about ten lines and we want to be able to explain each part of it. In a company you'd take a library.
 
-## Is this still RAG?
+## What to do
 
-Yes, retrieval followed by an LLM. The newer part is who decides. In classic RAG every question triggers one search. Here the agent decides whether to search, for what, and how often. That is flexible, but every search costs another LLM call. Exercise 7-5 measures whether it pays.
+Write `bm25_scores` first, then `fuse`, then `search`, about two and a half hours together. Try it on the sample data:
 
-## Options
+```bash
+GAMEREC_HOME=sample python scripts/ai_embed.py reviews --hash --questions evals/ai/review_questions_sample.jsonl
+GAMEREC_HOME=sample python scripts/ai_search_reviews.py --questions evals/ai/review_questions_sample.jsonl
+```
 
-| Option | Good | Bad | |
-|---|---|---|---|
-| **BM25** | Exact names, no model, explainable | Misses other wordings | **Start here** |
-| **Vectors** | Finds other wordings | Weak on names and numbers, negation | **Compare** |
-| **Fusion** | Often steadier than either alone | A bad list drags down a good one | **Compare** |
-| A reranking model on the top 20 | Usually more precise | Another model to run | Later |
-| Elasticsearch, a vector database | Many users, many updates | A server to operate | Not needed: each search reads one product's reviews |
+Then write 10 questions about real products into `evals/ai/review_questions.jsonl`. We only search reviews from before the period, so pick products that already had some by then.
 
-You write BM25 yourself because it is ten lines and you can explain every term afterwards. In a company you would use a library or a search server.
+```bash
+python scripts/ai_embed.py reviews --questions evals/ai/review_questions.jsonl
+python scripts/ai_search_reviews.py --show      # read the results and mark the good reviews
+python scripts/ai_search_reviews.py             # now compare the three modes
+```
 
-## Steps
+Look at the results of all three modes before you mark anything. If you only mark what BM25 found, BM25 wins, of course.
 
-1. `bm25_scores` (70 min), `fuse` (25 min), `search` (60 min).
-2. Try it on the sample: `GAMEREC_HOME=sample python scripts/ai_search_reviews.py --questions evals/ai/review_questions_sample.jsonl`. Before it, run `ai_embed.py reviews --questions` with the same file.
-3. Write 10 questions for real products in `evals/ai/review_questions.jsonl`. Run `python scripts/ai_embed.py reviews --questions evals/ai/review_questions.jsonl`, then `ai_search_reviews.py --show`. Mark the good reviews **after looking at the results of all three modes**, then run without it. (60 min)
-4. Keep the mode with the best hit rate. If they are close, keep BM25, because it is simpler. Fill in `notes/ai/search_and_embeddings.md`.
+Keep the mode with the best hit rate. If they're close we stay with BM25 because it's simpler. With 10 questions, one question is 10 points, so 0.7 against 0.8 doesn't mean much. Write it down in `notes/ai/search_and_embeddings.md`. You can commit review IDs and your own questions, but no review texts.
 
-Only reviews from before the period are searched, so choose products that already had reviews then.
+By the way, both methods find "not fun alone" when you search for "fun alone". The LLM has to read the text and notice.
 
-Review ids and your own questions may be committed, review texts may not.
+## If you're stuck
 
-## When it fails
-
-- With 10 questions, one question is 10 points. Do not read much into 0.7 against 0.8.
-- If you mark relevant reviews only from the BM25 results, BM25 wins by construction.
-- "Not fun alone" is found for "fun alone" by both methods. The LLM has to read the text.
-
-## Hints (one at a time)
-
-1. A `Counter` per text gives both the word counts and the length.
+1. A `Counter` per text gives you both the word counts and the length.
 2. Loop over `set(words_of(query))`, otherwise a repeated word counts twice.
-3. In `fuse`, a dictionary keeps the order of first appearance and `sorted` keeps it on a tie.
-4. Write two small inner functions, `keyword()` and `vector()`, that return complete lists of ids. Cut to `k` only at the end.
+3. In `fuse`, a dictionary keeps the order of first appearance, and `sorted` keeps it on a tie.
+4. Write two small inner functions, `keyword()` and `vector()`, that return complete lists of IDs. Cut to `k` only at the end.
 
 ## Interview questions
 
 - When does keyword search beat vector search?
-- Why fuse ranks and not scores?
+- Why do you fuse ranks and not scores?
 - How would you test a search when nobody has labelled the results?

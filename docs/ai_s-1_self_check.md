@@ -1,49 +1,38 @@
-# Exercise S-1. Self-check before the answer is shown
+# S-1: Self-check before we show an answer
 
-**Week 8, 1.5 hours. Owner: recommender.** You did not write the filters, so you look at them with fresh eyes  
-**You write:** `prices_in`, `find_problems` in `src/gamerec/ai/self_check.py`  
-**Needs first:** 7-12  
-**Check:** `pytest tests/ai/test_s_1_self_check.py`
+*Week 8, recommender side, about 1.5 hours. Code: `prices_in` and `find_problems` in [`self_check.py`](../src/gamerec/ai/self_check.py). Tests: `python scripts/course.py check S-1`. You need 7-12 first.*
 
-## What is missing without it
+The tools return true data, but the LLM still writes the final answer, and on the way it can mix things up. It might put the price of one game next to the name of another, or quote a review nobody wrote.
 
-The tools return true data. But the LLM writes the final answer, and between reading and writing it can mix things up: the price of one game with the name of another, or a quote nobody wrote.
-
-## The idea
-
-The assistant does not show anything directly. It calls `show_products`, and this check runs first.
+So the assistant never shows anything directly. It calls `show_products`, and this check runs first. The recommender side writes it, because whoever wrote the filters is probably blind to their holes.
 
 | Kind | Example | How code finds it |
 |---|---|---|
-| `unknown_product` | A game that does not exist | Not in the product table |
+| `unknown_product` | A game that doesn't exist | Not in the product table |
 | `not_offered` | A real game, but from memory | No tool returned it |
-| `repeated` | The same game twice | Seen earlier in the list |
+| `repeated` | The same game twice | Already in the list |
 | `breaks_conditions` | $45 although the limit is $30 | `check_product` is not "ok" |
 | `wrong_price` | "Only $19.99", but it costs $29.99 | Dollar amounts in the reason |
 | `unread_review` | Cites a review of another game | Not among the reviews that were read |
 | `false_quote` | A quote nobody wrote | Not found in the review |
 
-Problems go **back to the LLM** with their names, and it can try again. If it does not manage within the turn limit, the customer gets ordinary recommendations.
+The problems go back to the LLM with their names and it can try again. If it doesn't manage within the turn limit, the customer gets ordinary recommendations.
 
-## Options
+## Who should check?
 
-| Option | Good | Bad | |
-|---|---|---|---|
-| Ask the LLM "are you sure?" | Easy | The same model makes the same mistake | |
-| A second LLM as judge | Can judge meaning | Costs a call and is wrong at times | Later, for "does the quote support the reason?" |
-| **Compare with the data in code** | Exact, free, fast | Only for facts that are in a table | **Chosen** |
+| | Good | Bad |
+|---|---|---|
+| Ask the LLM "are you sure?" | Easy | The same model makes the same mistake |
+| A second LLM as judge | Understands meaning | Costs a call, and it's wrong sometimes. Could be worth it later, for "does the quote support the reason?" |
+| Compare with the data in code (we use this) | Exact, free, fast | Only works for facts that are in a table |
 
-## Steps
+## What to do
 
-`prices_in` (25 min), `find_problems` (45 min). Then try to fool it together: which false sentence passes? Write two into `notes/ai/mistake_tests.md`. (20 min)
+Both functions take a bit over an hour. Then sit down together and try to fool it. Which false sentence gets through? Write two of them into `notes/ai/mistake_tests.md`.
 
-## When it fails
+You will find some. "Great for two players" without a quote passes, even if no review says so. "Thirty dollars" in words isn't found. And you can cut a real quote so that it means the opposite, like "fun" from "not fun".
 
-- "Great for two players" without a quote passes, although no review says so.
-- "Thirty dollars" in words is not found.
-- A real quote can be cut so that the meaning changes: "fun" from "not fun".
-
-## Hints (one at a time)
+## If you're stuck
 
 1. In the pattern for prices, try "digits with commas" before "digits only".
 2. Collect the kinds of one product in a list and add them at the end. Only `unknown_product` skips the rest.
@@ -53,4 +42,4 @@ Problems go **back to the LLM** with their names, and it can try again. If it do
 ## Interview questions
 
 - Which kinds of made-up statements can code find, and which not?
-- Why send the problem back to the LLM instead of deleting the product?
+- Why send the problem back to the LLM and not just delete the product?

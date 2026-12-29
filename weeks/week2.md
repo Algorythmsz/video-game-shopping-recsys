@@ -1,75 +1,44 @@
-# Week 2. Data, a fair test and the first score
+# Week 2: how do we know a recommendation is good?
 
-**Jan 11 to Jan 17** · Recommender developer about 11.5 h · AI tools developer about 8.5 h
+*Jan 11 to 17, about 11.5 hours for the recommender side and 8.5 for the AI side*
 
-**By the end of this week:** You have a fair way to score any recommender, and the score of a very simple one.
+Before we train anything we need a way to score it, and we need to trust that score. That's most of this week. Everything we claim later, including whether the agent is any good, is measured with the code we write now, so this is a part we don't skip even if we run late.
 
-If the test is wrong, every later number is wrong too. That is why this part is never dropped.
+The idea is simple. We train on the past and test on the future. If somebody liked a game in August 2022, a model that only knows what happened up to July should have it near the top of their list. The easy way to get this wrong is to let a bit of the future slip into training. The scores look great and mean nothing.
 
-## 1. Study and decide
+Then we need something to beat. We recommend the same popular products to everybody, which takes no machine learning at all and is surprisingly hard to beat.
 
-**In plain words:** Train on the past and test on the future. Then recommend the same popular products to everybody. That simple list is hard to beat, and every later model has to.
+Read steps 2, 3 and 4 of the [study notes](../study/README.md) first, then do the [discussion](../discussions/week2.md) on what "liked" should mean.
 
-- **Read:** Steps 2, 3 and 4 of the [study guide](../study/README.md)
-- **Discuss, 45 minutes:** [What counts as “liked”?](../discussions/week2.md)
-- **Decide before you build:**
-  - Whether 4 and 5 stars count as liked
-  - How you treat 5-star reviews that are about the delivery
+## What we need to decide
 
-## 2. Build
+Do 4 and 5 stars count as liked? And what do we do with a five-star review that only says the parcel came early?
 
-The recommender developer starts exercise 1-1 this week if time is left, because week 3 is full.
+## What we build
 
-| Who | Exercise | You write | Time |
-|---|---|---|---|
-| **Recommender** | [0-2. Split by date without leaks](../docs/0-2_split.md) | [`split.py`](../src/gamerec/split.py) (2 blanks) | 3 h |
-| **Recommender** | [0-4. Popular products and the first score](../docs/0-4_popularity.md) | [`popularity.py`](../src/gamerec/popularity.py) (3 blanks) | 2 h |
-| **AI tools** | [0-1b. Data analysis on one page](../docs/0-1b_data_analysis.md) | [`01_data.md`](../notes/01_data.md) | 2.5 h |
-| **AI tools** | [0-3. Recall@K and NDCG@K](../docs/0-3_metrics.md) | [`metrics.py`](../src/gamerec/metrics.py) (3 blanks) | 3 h |
+On the recommender side, [exercise 0-2](../docs/0-2_split.md) splits the data by date (3 h, [`split.py`](../src/gamerec/split.py)) and [exercise 0-4](../docs/0-4_popularity.md) builds the popular list and its score (2 h, [`popularity.py`](../src/gamerec/popularity.py)). If there's time left, start on ALS (1-1), because week 3 is full.
 
-Each blank is a line `raise NotImplementedError  # TODO …`. Replace it with your code, then run the tests:
+On the AI side, [exercise 0-3](../docs/0-3_metrics.md) is the metrics, Recall@K and NDCG@K (3 h, [`metrics.py`](../src/gamerec/metrics.py)). [Exercise 0-1b](../docs/0-1b_data_analysis.md) is a one-page look at the data (2.5 h, no code to hand in).
 
 ```bash
-python scripts/course.py check 2        # the whole week
-python scripts/course.py check 0-2      # one exercise
+python scripts/course.py check 2       # tests for this week
+python scripts/run_baseline.py         # run it twice, the numbers have to match
 ```
 
-**Then use it on the data:**
+`run_baseline.py` needs all four exercises. With `GAMEREC_HOME=sample` in front it runs on the made-up shop. The results go into [`notes/02_baseline.md`](../notes/02_baseline.md) and [`notes/01_data.md`](../notes/01_data.md).
 
-```bash
-python scripts/run_baseline.py        # run it twice. The results must be the same
-```
+For the review, the recommender side works out Recall@10 and NDCG@10 for one made-up user on paper and compares that with the code. They also read the data page and say which finding worries them most. The AI side sneaks one rating from the test period into the training table, which has to make the leak check fail, and finds the line in the split that keeps the future out.
 
-Put `GAMEREC_HOME=sample` in front of a Python command to try it on the invented shop first.
+## Done when
 
-**Write down what you found:** [`02_baseline.md`](../notes/02_baseline.md), [`01_data.md`](../notes/01_data.md). Each table says which command gives the number.
+- [ ] `python scripts/course.py check 2` passes
+- [ ] two runs give the same numbers
+- [ ] a test fails if anything from the test period is in the training data
+- [ ] users with few ratings have their own row in `notes/02_baseline.md`
+- [ ] the data page names three things that could mislead us later
+- [ ] we can both explain what the other one did
+- [ ] the week is in the [weekly record](../project/06_weekly_record.md)
 
-## 3. Check each other
+Interview question: why isn't it enough to hide each user's last product?
 
-Read and approve the other’s pull request. [How to do it](../docs/working_together.md) takes five minutes to read.
-
-**The recommender developer checks:**
-
-- [ ] Work out Recall@10 and NDCG@10 for one invented user on paper, and compare them with the code.
-- [ ] Read the data analysis and name the finding that worries you most.
-
-**The AI tools developer checks:**
-
-- [ ] Put one rating from the test period into the training table. The leak check must fail.
-- [ ] Read the split code. Which line keeps the future out?
-
-## 4. Done when
-
-- [ ] `python scripts/course.py check 2` passes.
-- [ ] Two runs give the same numbers.
-- [ ] A test fails when training data contains anything from the test period.
-- [ ] Users with few ratings have their own row in `notes/02_baseline.md`.
-- [ ] The data analysis names three things that could mislead you later.
-- [ ] Each of you explained **the other’s** part in five minutes.
-- [ ] The week is recorded in [`06_weekly_record.md`](../project/06_weekly_record.md).
-
-**Interview question:** Why is hiding each user’s last product not enough to prevent leaks?
-
----
-
-[← Week 1](week1.md) · [All weeks](README.md) · [Week 3 →](week3.md)
+[Week 1](week1.md) · [All weeks](README.md) · [Week 3](week3.md)
