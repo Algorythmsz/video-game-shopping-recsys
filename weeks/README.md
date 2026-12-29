@@ -23,7 +23,7 @@ Hours include study, meetings, and reading and testing each other's code. **Tota
 
 ## If you are ahead
 
-Take something from [Where to go next](../README.md#where-to-go-next), or leave the hours free. They are meant for surprises.
+Take something from [Later](../README.md#later), or leave the hours free. They are meant for surprises.
 
 ## Check your progress
 

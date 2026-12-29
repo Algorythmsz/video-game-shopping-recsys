@@ -35,4 +35,4 @@ For every part: what else exists, how it differs, why this one, and when to chan
 
 ## Left out on purpose
 
-Feast and Redis (live features), ONNX (faster models), Airflow and MLflow (automatic retraining), Prometheus and Grafana (own monitoring). A real team needs them. Eight weeks do not have room for them, and nothing here changes fast enough to need them yet. See "Where to go next" in the [front README](../README.md#where-to-go-next).
+Feast and Redis (live features), ONNX (faster models), Airflow and MLflow (automatic retraining), Prometheus and Grafana (own monitoring). A real team needs them. Eight weeks do not have room for them, and nothing here changes fast enough to need them yet. See "Later" in the [front README](../README.md#later).

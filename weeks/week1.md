@@ -1,75 +1,56 @@
-# Week 1. Understand the whole path first
+# Week 1: the whole pipeline, before any code
 
-**Jan 4 to Jan 10** · Recommender developer about 12 h · AI tools developer about 12 h
+Jan 4 to 10, about 12 hours each.
 
-**By the end of this week:** You can both explain how a recommender works from raw data to the screen, and you have agreed what this project will prove.
+Most of this week is reading and talking. We go through all 12 steps of the [study notes](../study/README.md) in two sittings of two to three hours, then decide what this project should show. The only code is the ratings loader.
 
-Most decisions about a recommender are business decisions before they are technical ones. Making them first saves you from building the wrong thing well.
+At some point in the week we also take 45 minutes for the [discussion topic](../discussions/week1.md): does this shop need a recommender at all, or would better search do more?
 
-## 1. Study and decide
+## To decide
 
-**In plain words:** A recommender is a chain. Collect what people did, narrow 26,000 products to a hundred, put the best first, answer in time, and check that it helped.
+These go into the [decision log](../project/02_decision_log.md) as D-001 to D-003:
 
-- **Read:** All 12 steps, in two meetings of two to three hours. Start with the [study guide](../study/README.md)
-- **Discuss, 45 minutes:** [Does the shop need a recommender at all?](../discussions/week1.md)
-- **Decide before you build:**
-  - The goal and one main metric
-  - The dates that split the data, the same for everybody
-  - What may be public, because the dataset states no licence
+- the main metric
+- the dates that split the data into training, validation and test
+- what we show in public, given that the dataset has no licence
 
-## 2. Build
+## Work
 
-| Who | Exercise | You write | Time |
-|---|---|---|---|
-| **Recommender** | [0-1. Load the ratings and check them](../docs/0-1_ratings.md) | [`ratings.py`](../src/gamerec/ratings.py) (2 blanks) | 2 h |
-| **AI tools** | Write the draft requirements. Each of you writes five requests a customer might make, without showing them. Turn all ten into requirements that can be tested. | [`01_goals.md`](../project/01_goals.md) | 3 h |
-| **Together** | Agree on the goal, the metric and the first decisions. Fill in the goal page and the first three rows of the decision log. | [`02_decision_log.md`](../project/02_decision_log.md) | 1.5 h |
+**Recommender, 2 h.** [Exercise 0-1](../docs/0-1_ratings.md): load the ratings and check them. Two functions in [`ratings.py`](../src/gamerec/ratings.py). The numbers go into [`notes/01_data.md`](../notes/01_data.md).
 
-Each blank is a line `raise NotImplementedError  # TODO …`. Replace it with your code, then run the tests:
+**AI tools, 3 h.** Draft the requirements in [`project/01_goals.md`](../project/01_goals.md). Each of us writes down five things a customer might ask for, without showing the other. All ten then become requirements we can test.
+
+**Together, 1.5 h.** Finish the goal page and fill in the first three decisions.
 
 ```bash
-python scripts/course.py check 1        # the whole week
-python scripts/course.py check 0-1      # one exercise
-```
+python scripts/course.py check 1
 
-**Then use it on the data:**
-
-```bash
-python scripts/make_sample_data.py                       # an invented shop, to try things out
+# invented shop
+python scripts/make_sample_data.py
 GAMEREC_HOME=sample python scripts/prepare_data.py
-bash scripts/download_data.sh --ratings-only              # the real ratings, a few MB
-bash scripts/download_data.sh                             # reviews and products too, about 1 GB
+
+# real data
+bash scripts/download_data.sh --ratings-only    # a few MB, enough for now
+bash scripts/download_data.sh                   # everything, about 1 GB
 python scripts/prepare_data.py
 ```
 
-Put `GAMEREC_HOME=sample` in front of a Python command to try it on the invented shop first.
+Try the real download on the first day. Nobody has run it yet.
 
-**Write down what you found:** [`01_data.md`](../notes/01_data.md). Each table says which command gives the number.
+## Review
 
-## 3. Check each other
+- Recommender reads the requirements. Anything that can't be answered with yes or no needs rewriting.
+- AI tools runs `python scripts/course.py check 0-1`, picks one user and counts their rows in the file by hand. The loader should give the same number.
 
-Read and approve the other’s pull request. [How to do it](../docs/working_together.md) takes five minutes to read.
+## Done when
 
-**The recommender developer checks:**
+- [ ] `python scripts/course.py check 1` passes
+- [ ] we can both draw the path from raw data to the ten products on screen, without notes
+- [ ] we can both explain the other's part
+- [ ] the goal page and D-001 to D-003 are filled in
+- [ ] `notes/01_data.md` says whether we trust the ratings
+- [ ] the week is in the [weekly record](../project/06_weekly_record.md)
 
-- [ ] Read the draft requirements. Can every one be tested with a yes or no?
+Interview question to practise: what would you check before agreeing to build a recommender for a shop?
 
-**The AI tools developer checks:**
-
-- [ ] Run `python scripts/course.py check 0-1`.
-- [ ] Pick one user in the ratings file and count the rows by hand. Does the loader return the same number?
-
-## 4. Done when
-
-- [ ] `python scripts/course.py check 1` passes.
-- [ ] Both of you can draw the path from data to recommendation without notes.
-- [ ] The goal page and D-001 to D-003 are agreed.
-- [ ] `notes/01_data.md` says whether the ratings can be trusted.
-- [ ] Each of you explained **the other’s** part in five minutes.
-- [ ] The week is recorded in [`06_weekly_record.md`](../project/06_weekly_record.md).
-
-**Interview question:** What would you check before you agree to build a recommender for a shop?
-
----
-
-[All weeks](README.md) · [Week 2 →](week2.md)
+[All weeks](README.md) · [Week 2](week2.md)

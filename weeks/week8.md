@@ -75,4 +75,4 @@ Read and approve the other’s pull request. [How to do it](../docs/working_toge
 
 ---
 
-[← Week 7](week7.md) · [All weeks](README.md) · [Where to go next](../README.md#where-to-go-next)
+[← Week 7](week7.md) · [All weeks](README.md) · [Later](../README.md#later)
