@@ -1,31 +1,31 @@
-# Week 1: the whole pipeline, before any code
+# Week 1: how does a recommender work?
 
-Jan 4 to 10, about 12 hours each.
+*Jan 4 to 10, about 12 hours each*
 
-Most of this week is reading and talking. We go through all 12 steps of the [study notes](../study/README.md) in two sittings of two to three hours, then decide what this project should show. The only code is the ratings loader.
+We won't write much code this week. Before we build anything we want to understand the whole thing once, from the raw ratings to the ten products on the screen, and agree on what this project is supposed to show.
 
-At some point in the week we also take 45 minutes for the [discussion topic](../discussions/week1.md): does this shop need a recommender at all, or would better search do more?
+At a high level a recommender is not complicated. You collect what people did, narrow thousands of products down to a hundred or so, put the best ones on top, return them quickly, and check whether it helped. The hard part is all the choices along the way. What counts as "liked"? What do you show somebody who's new? How do you know it got better? Our [study notes](../study/README.md) go through this in 12 steps, with the options for each one. We read them in two sittings of two to three hours and talk about each step before moving on.
 
-## To decide
+After that we take 45 minutes for the first [discussion](../discussions/week1.md), which asks whether the shop needs a recommender in the first place. Maybe better search would do more.
 
-These go into the [decision log](../project/02_decision_log.md) as D-001 to D-003:
+We don't look at how the individual models work yet. ALS comes in week 3 and the neural one in week 5.
 
-- the main metric
-- the dates that split the data into training, validation and test
-- what we show in public, given that the dataset has no licence
+## What we need to decide
 
-## Work
+By Sunday we need a main metric, the dates that split the data into training, validation and test, and an answer to what we can show in public when the dataset has no licence. They go into the [decision log](../project/02_decision_log.md) as D-001, D-002 and D-003. The study notes and the discussion cover all three.
 
-**Recommender, 2 h.** [Exercise 0-1](../docs/0-1_ratings.md): load the ratings and check them. Two functions in [`ratings.py`](../src/gamerec/ratings.py). The numbers go into [`notes/01_data.md`](../notes/01_data.md).
+## What we build
 
-**AI tools, 3 h.** Draft the requirements in [`project/01_goals.md`](../project/01_goals.md). Each of us writes down five things a customer might ask for, without showing the other. All ten then become requirements we can test.
+The recommender side does [exercise 0-1](../docs/0-1_ratings.md) (2 h), which is loading the ratings and checking whether they make sense. It's two functions in [`ratings.py`](../src/gamerec/ratings.py), and the numbers go into [`notes/01_data.md`](../notes/01_data.md).
 
-**Together, 1.5 h.** Finish the goal page and fill in the first three decisions.
+The AI side drafts the requirements in [`project/01_goals.md`](../project/01_goals.md) (3 h). For that each of us writes down five things a customer might ask the assistant, without showing the other. The ten together become the requirements. Then we finish the goal page and the decisions together (1.5 h).
+
+These are the commands:
 
 ```bash
-python scripts/course.py check 1
+python scripts/course.py check 1                # tests for this week
 
-# invented shop
+# made-up shop, no download
 python scripts/make_sample_data.py
 GAMEREC_HOME=sample python scripts/prepare_data.py
 
@@ -35,22 +35,19 @@ bash scripts/download_data.sh                   # everything, about 1 GB
 python scripts/prepare_data.py
 ```
 
-Try the real download on the first day. Nobody has run it yet.
+Try the real download on the first day. We've only used made-up data so far, so if something is broken we want to know early.
 
-## Review
-
-- Recommender reads the requirements. Anything that can't be answered with yes or no needs rewriting.
-- AI tools runs `python scripts/course.py check 0-1`, picks one user and counts their rows in the file by hand. The loader should give the same number.
+Once both parts are done we swap. The recommender side reads the requirements and sends back anything you can't answer with yes or no. The AI side runs the tests, picks one user, and counts their ratings in the file by hand to see if the loader gets the same number.
 
 ## Done when
 
 - [ ] `python scripts/course.py check 1` passes
-- [ ] we can both draw the path from raw data to the ten products on screen, without notes
-- [ ] we can both explain the other's part
+- [ ] we can both draw the path from raw data to the screen without notes
+- [ ] we can both explain what the other one did
 - [ ] the goal page and D-001 to D-003 are filled in
 - [ ] `notes/01_data.md` says whether we trust the ratings
 - [ ] the week is in the [weekly record](../project/06_weekly_record.md)
 
-Interview question to practise: what would you check before agreeing to build a recommender for a shop?
+A question to practise for interviews: what would you check before you agree to build a recommender for a shop?
 
 [All weeks](README.md) · [Week 2](week2.md)

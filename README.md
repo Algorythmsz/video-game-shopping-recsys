@@ -1,20 +1,24 @@
 # video-game-shopping-recsys
 
-A recommender and a shopping assistant for a video game store, built by two people over eight weeks (Jan 4 to Feb 28, 2027). It runs on the video games part of [Amazon Reviews 2023](https://amazon-reviews-2023.github.io/).
+We're building a recommender and a shopping assistant for a video game store, and we have eight weeks for it (Jan 4 to Feb 28, 2027). There are two of us. We wanted to build something and actually deploy it, and we wanted to work with agents, retrieval and deep learning on a problem where we can check whether they help.
 
-Two customers give the same racing game five stars. One plays it with a friend on the sofa, the other likes how real the driving feels. A model trained on ratings can't tell them apart. The reason is usually sitting in the review text, which that model never reads.
+The problem we picked is this. Two customers give the same racing game five stars. One of them plays it with a friend on the sofa, the other likes how real the driving feels. If all you have is ratings, they look like the same customer. The reason is usually right there in the review, but a model trained on ratings never reads it.
 
-So we first build a normal recommender from the ratings and put it online. Then we let an agent read the reviews and reorder what the recommender found, and measure whether the new order is better and what it costs. We don't know the answer yet. If it isn't worth it, that goes in the report too.
+So can an agent that does read the reviews make better recommendations? And if it can, is the difference big enough to pay for all those LLM calls? That's what we want to find out. We don't know the answer, and "no" is quite possible, since most people in this data have only written a few reviews.
 
-When it's finished, a customer can:
+We won't build payments or orders, and there are no real customers. Everything is tested on past reviews from [Amazon Reviews 2023](https://amazon-reviews-2023.github.io/), the video games part.
 
-- get products picked from what they rated before
-- ask for something like "a game under $30 to play with a friend" and see which reviews the answer is based on
-- have a taste remembered, after they agree to it
+At the moment the repo has the plan, starter code and tests. We write the rest as we go.
 
-Right now the repo has the plan, starter code and tests. We fill in the rest week by week.
+## How it works
 
-## How it fits together
+At a high level there are two parts, a recommender and an agent, and they do different jobs.
+
+The recommender goes first. It takes the 26,000 products in the store and cuts them down to 20 for each customer, using ratings and later also product descriptions and images. This is the classic setup: one model finds about 100 candidates, a second one ranks them and keeps the best 20. It's fast and cheap, but it can't tell you why somebody likes a game.
+
+Then the agent takes over. An LLM has already gone through the customer's old reviews once and written down what they seem to like, together with the review it got that from. The agent compares the 20 products with that text, looks things up in other people's reviews when something is missing ("is it fun to play alone?"), and puts the products in a new order with a reason for each.
+
+Why only 20? Because letting an LLM read about 26,000 products for every customer would take forever and cost a fortune.
 
 ```mermaid
 flowchart LR
@@ -28,13 +32,15 @@ flowchart LR
     U[Request in words] --> H
 ```
 
-The recommender cuts 26,000 products down to 20. That part is fast and cheap. The agent only sees those 20, because having an LLM go through the whole catalogue for every customer would be slow and expensive. It can't suggest anything the recommender or the product search didn't return. Price and console are checked in code. If the agent fails or takes too long, the customer gets the recommender's order.
+We don't trust the agent with everything. It can only pick from products that the recommender or the search gave it, and price and console are checked in plain code. If it breaks or takes too long, the customer just gets the recommender's order.
 
-In week 7 we order the same 20 products in four ways (ranking model, embedding similarity, one LLM call, agent) and compare quality, response time and cost.
+By the end you should be able to type "a game under $30 to play with a friend" and get a few games back, with the reviews that back them up. If you tell it you don't like horror, it asks whether it should remember that.
 
-## Setup
+The part we care about most comes in week 7. We take the same 20 products and order them in four ways: the ranking model alone, embedding similarity, a single LLM call, and the agent. Then we compare how good each order is, how long it took and what it cost.
 
-Git and Python 3.13. We need Docker from week 4 and an LLM API key from week 6.
+## Try it
+
+You need Git and Python 3.13. Docker comes in week 4 and an LLM API key in week 6. You don't have to download anything to look around, there's a script that makes up a small shop.
 
 ```bash
 git clone https://github.com/Algorythmsz/video-game-shopping-recsys.git
@@ -48,11 +54,15 @@ python scripts/course.py               # which exercises are done
 python scripts/course.py check 1       # tests for week 1
 ```
 
-Unfinished functions raise `NotImplementedError  # TODO ...`, so most tests fail at the start. CI only runs the tests of finished exercises.
+Most tests fail at first, and that's fine. The functions we haven't written yet raise `NotImplementedError  # TODO ...`. CI only runs the tests of exercises that are finished.
 
-Start with [week 1](weeks/week1.md).
+If you want to follow along, start with [week 1](weeks/week1.md).
 
-## Plan
+## The eight weeks
+
+One of us owns the recommender, the other the AI tools. We do the deployment, the agent and the final comparison together, and we review each other's pull requests ([how we work](docs/working_together.md)). It should come to 13 or 14 hours a week each.
+
+We put the first simple version online in week 4, before the model is any good. After that, improving it means swapping one file.
 
 | Week | Recommender | AI tools | Together |
 |---|---|---|---|
@@ -65,11 +75,9 @@ Start with [week 1](weeks/week1.md).
 | [7](weeks/week7.md) | Fairness check | Price and console filters | Reordering agent, four-way comparison |
 | [8](weeks/week8.md) | Self-check of answers | 30 test requests | Assistant, report, demo |
 
-It comes to 13 or 14 hours a week each. We review each other's pull requests, see [working together](docs/working_together.md).
+## Finding your way around
 
-## What's in the repo
-
-Each folder has a README that goes through its files.
+`weeks/` tells you what to do and links to the exercise guides in `docs/`. The code goes into `src/gamerec/`, and the commands in `scripts/` run it on the data. What we find out ends up in `notes/`, and what we decide in `project/`. Every folder has its own README that goes through the files.
 
 | | |
 |---|---|
@@ -87,30 +95,26 @@ Each folder has a README that goes through its files.
 | [`deploy/`](deploy/README.md) | Dockerfile and Kubernetes files |
 | `course.json` | Exercises, owners and weeks. `scripts/course.py` reads it |
 
-A weekly guide links to exercises in `docs/`. The code goes into `src/gamerec/`, and the commands in `scripts/` run it on the data. Results get written up in `notes/`, decisions in `project/`.
-
 There are four requirements files so the Docker image stays small: `requirements.txt` for the basics and the tests, `-api` for the web service, `-models` for training and `-ai` for the AI part. `constraints.txt` pins the versions.
 
-## Data
+## The data
+
+The dataset has ratings, review texts, product descriptions, image links and prices. We train on the 5-core version, which only keeps users and products with at least 5 ratings, and take the review texts from the full one.
 
 | | Users | Products | Ratings |
 |---|---|---|---|
 | All video games | 2.8M | 137,000 | 4.6M |
 | 5-core (at least 5 ratings per user and product) | 94,800 | 25,600 | 814,600 |
 
-We train and test on the 5-core version and take the review texts from the full one.
+One thing to be careful about: the dataset doesn't state a licence. That's why there are no reviews, images or product files in this repo, and why `.gitignore` blocks them. The public API only returns the product number, name and score. The assistant quotes reviews, so it stays behind a login.
 
-The dataset has no stated licence, so there are no reviews, images or product files in this repo, and `.gitignore` blocks them. The public API returns product number, name and score. The assistant quotes reviews, so it stays behind a login.
+It also can't tell us everything. There are no clicks, so we don't know what people saw and skipped. We know when a review was written, but not when the game was bought. Prices are from 2023. And past reviews can't show whether a real customer would buy more, you'd need an A/B test in a real shop for that.
 
-## Limits
-
-There are no real customers here. We test on old reviews, which can't tell us whether anyone would buy more. The data has no clicks, so we don't know what people saw and skipped. Review dates aren't purchase dates, and the prices are from 2023.
-
-So far the code has only run on invented data. The real download, Cloud Run, Kubernetes and a real LLM are still untested.
+So far we've only run the code on made-up data. The real download, Cloud Run, Kubernetes and a real LLM still have to be tried.
 
 ## Later
 
-Not planned for these eight weeks, roughly in the order we'd pick them up. The hours are guesses.
+Eight weeks isn't enough for everything a real team would have. This is what we left out, with a guess at the hours. Real-time serving is what we'd do first.
 
 - Real-time serving with Redis, ONNX and load tests (36 h)
 - Automatic deployment (2 h)
