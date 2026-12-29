@@ -1,18 +1,19 @@
 ---
 name: Task
-about: A piece of work of 1 to 4 hours
+about: Something that takes 1 to 4 hours
 ---
 
-**Goal:**
+What we want:
 
-**Guide:** <!-- link to the weekly guide -->
+Guide: <!-- link to the weekly guide -->
 
-**Owner:**
+Who does it:
 
-## Agree before building
+## Before we build
 
-- **Done when:**
-- **Inputs to test and expected results:**
+It's done when:
+
+Which inputs do we test, and what should come out?
 
 | Input | Expected result |
 |---|---|

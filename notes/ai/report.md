@@ -1,10 +1,10 @@
-# Report: is it worth reordering with AI?
+# Is it worth reordering with AI?
 
-**In one sentence:**
+In one sentence:
 
 ## Decision
 
-| | Verdict | Reason | What would change it |
+| | Verdict | Reason | What would change our mind |
 |---|---|---|---|
 | Reordering 1, embeddings | | | |
 | Reordering 2, one call | | | |
@@ -13,28 +13,28 @@
 
 ## What we tested
 
-Customers, period, what was hidden, and what every version was allowed to know.
+Which customers, which period, what we hid, and what every version was allowed to know.
 
 ## Result
 
-The table from `comparison.md`, and two sentences on how to read it.
+Put the table from `comparison.md` here, with two sentences on how to read it.
 
 ## Did people find the reasons convincing?
 
-Result of the blind sheet: 
+From the blind sheet:
 
-## Risks that remain
+## What can still go wrong
 
 | Risk | What reduces it | Who watches it | What could still happen |
 |---|---|---|---|
-| Invented facts | | | |
+| Made-up facts | | | |
 | Hidden instructions in reviews | | | |
 | LLM is down | | | |
 | Cost grows | | | |
 
 ## What it would cost the shop
 
-The invented shop has 40,000 visitors a day. Mark every number: **[M]** measured, **[A]** assumed.
+The made-up shop has 40,000 visitors a day. Mark every number with [M] for measured or [A] for assumed.
 
 | | Low | Middle | High |
 |---|---|---|---|
@@ -43,13 +43,13 @@ The invented shop has 40,000 visitors a day. Mark every number: **[M]** measured
 | Dollars a month | | | |
 | Extra orders needed to pay for it, at $8 earned per order [A] | | | |
 
-## What this does not show
+## What this doesn't show
 
-## The next experiment
+## What we'd try next
 
 ## The ten-minute talk
 
-Write every slide title as a sentence. The titles alone should tell the story.
+If you only read the slide titles, you should still get the story.
 
 | # | Title | Minutes |
 |---|---|---|

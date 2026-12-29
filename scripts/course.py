@@ -1,4 +1,4 @@
-"""See where you are in the eight weeks, check a week or an exercise, and set up the GitHub issues.
+"""Shows how far we are, runs the tests of a week or an exercise, and sets up the GitHub issues.
 
 python scripts/course.py                 # progress
 python scripts/course.py check 4         # tests of week 4
@@ -6,7 +6,7 @@ python scripts/course.py check 2-1       # tests of one exercise
 python scripts/course.py issues --repo owner/name --start 2027-01-04 --dry-run
 
 GitHub Actions uses two more commands: requirements and ci.
-It needs only the standard library, except that check and ci run pytest.
+You only need pytest for check and ci, the rest is standard library.
 """
 
 import argparse
@@ -27,7 +27,7 @@ EXERCISES = {e["id"]: {**e, "week": w["week"]} for w in COURSE["weeks"] for e in
 
 
 def todos_left(exercise: dict) -> list[str]:
-    """The blanks of an exercise that are still empty: a NotImplementedError in code, a TODO comment in YAML."""
+    """Which blanks are still empty. In code that's a NotImplementedError, in YAML a TODO comment."""
     left = []
     for path, markers in exercise["stubs"].items():
         text = (ROOT / path).read_text(encoding="utf-8")
@@ -39,13 +39,13 @@ def todos_left(exercise: dict) -> list[str]:
 
 
 def is_done(exercise: dict) -> bool:
-    """An exercise counts as done when none of its stubs are left. Only exercises with code can be done."""
+    """Done means no blanks left. Exercises without code are never "done" here."""
     return bool(exercise["stubs"]) and not todos_left(exercise)
 
 
 def progress(exercise: dict) -> str:
     if not exercise["stubs"]:
-        return f"{exercise['id']} -"  # no code to write, so this script cannot tell
+        return f"{exercise['id']} -"  # no code to write, so we can't tell from here
     total, left = sum(map(len, exercise["stubs"].values())), len(todos_left(exercise))
     return f"{exercise['id']} " + ("done" if left == 0 else f"{total - left}/{total}")
 
@@ -56,7 +56,7 @@ def show_progress() -> None:
         for owner, name in OWNERS.items():
             if mine := [progress(e) for e in week["exercises"] if e["owner"] == owner]:
                 print(f"    {name:<22} {'   '.join(mine)}")
-    print("\nOpen the guide of your week in weeks/. '-' marks exercises without code to write. 'done' means filled in, not tested.")
+    print("\nThe guides are in weeks/. '-' means there's no code to write. 'done' means filled in, the tests may still fail.")
 
 
 def pytest_run(tests: list[str], extra_env: dict[str, str] | None = None) -> int:
@@ -77,10 +77,10 @@ def check(target: str) -> int:
             print(f"Exercise {e['id']} still has {len(left)} to fill in: {', '.join(left)}")
         for need in e["needs"]:
             if todos_left(EXERCISES[need]) and need not in [c["id"] for c in chosen]:
-                print(f"Exercise {e['id']} also uses exercise {need}, which is not finished.")
+                print(f"Exercise {e['id']} also uses exercise {need}, which isn't finished yet.")
     tests = [t for e in chosen for t in e["tests"]]
     if not tests:
-        print("Nothing to run here. Follow the 'Done when' list in the weekly guide.")
+        print("Nothing to run here. See 'Done when' in the weekly guide.")
         return 0
     return pytest_run(tests)
 
@@ -94,13 +94,13 @@ def requirements() -> None:
 
 
 def to_test() -> list[dict]:
-    """Exercises that are filled in and do not wait for another one, plus the finished code that came with the course."""
+    """Exercises that are filled in and don't need an unfinished one, plus the code that was finished from the start."""
     return [e for e in EXERCISES.values()
             if (is_done(e) or (e["given"] and not e["stubs"])) and not any(todos_left(EXERCISES[n]) for n in e["needs"])]
 
 
 def ci() -> int:
-    """Test every exercise that is filled in. Work that is not started or half done never fails the build."""
+    """Test every exercise that's filled in. Unfinished work never fails the build."""
     ready = to_test()
     lines = ["| Exercise | Owner | Status |", "|---|---|---|"]
     for e in EXERCISES.values():
@@ -109,20 +109,20 @@ def ci() -> int:
             waits = [n for n in e["needs"] if todos_left(EXERCISES[n])]
             status = ("not started" if left == total else f"in progress, {total - left} of {total}" if left
                       else f"filled in, waits for {', '.join(waits)}" if waits else "filled in, tested in this run")
-            lines.append(f"| {e['id']}. {e['title']} | {OWNERS[e['owner']]} | {status} |")
+            lines.append(f"| {e['id']}: {e['title']} | {OWNERS[e['owner']]} | {status} |")
     if summary := os.environ.get("GITHUB_STEP_SUMMARY"):
         with open(summary, "a", encoding="utf-8") as file:
             file.write("## Exercises\n\n" + "\n".join(lines) + "\n")
     print("\n".join(lines))
     if not ready:
-        print("\nNo exercise is ready to test yet. That is not a failure.")
+        print("\nNo exercise is ready to test yet, so nothing failed.")
         return 0
-    # COURSE_CI makes tests/conftest.py skip a test that reaches a stub of another, unfinished exercise.
+    # COURSE_CI tells tests/conftest.py to skip a test when it runs into a blank of another exercise.
     return pytest_run([t for e in ready for t in e["tests"]], {"COURSE_CI": "1"})
 
 
 def validate() -> int:
-    """Check that everything course.json and the documents point to exists."""
+    """Check that all files and links in course.json and the documents exist."""
     problems = []
     for e in EXERCISES.values():
         for path in [e["doc"], *e["stubs"], *e["tests"], *e["notes"]]:
@@ -148,7 +148,7 @@ def validate() -> int:
     files = subprocess.run(["git", "ls-files"], cwd=ROOT, capture_output=True, text=True).stdout.split("\n")
     new = [f for f in files if f and not f.endswith(("README.md", "__init__.py")) and (ROOT / f).resolve() not in linked]
     if new:
-        print("Reminder, not an error. No README explains these files yet:\n  " + "\n  ".join(new))
+        print("No README mentions these files yet (just a reminder):\n  " + "\n  ".join(new))
     print("\n".join(problems) or "All files and links exist.")
     return bool(problems)
 
@@ -169,18 +169,23 @@ def github_list(path: str) -> list[dict]:
     return items
 
 
+def hours(n: float) -> str:
+    return "about 1 hour" if n == 1 else f"about {n:g} hours"
+
+
 def exercise_issue(e: dict, label: str, guide: str) -> dict:
     todo = "\n".join(f"- [ ] `{path}` {marker}" for path, markers in e["stubs"].items() for marker in markers)
     other = {"recommender": "AI tools developer", "ai_tools": "recommender developer"}.get(e["owner"])
-    body = f"**Guide:** `{e['doc']}`, {guide}\n**Owner:** {OWNERS[e['owner']]}\n**Time:** about {e['hours']:g} h\n\n"
-    body += f"**Reads and approves it:** {other}\n\n" if other else "One types, the other checks. Swap at every step.\n\n"
+    body = f"Guide: `{e['doc']}`, and {guide} for the whole week.\n\n"
+    body += (f"For the {OWNERS[e['owner']]}, {hours(e['hours'])}. The {other} reviews it.\n\n" if other
+             else f"We do this one together, {hours(e['hours'])}. One types, the other checks, and we swap at every step.\n\n")
     body += f"## To do\n\n{todo or '- [ ] Follow the guide'}\n"
     body += "".join(f"- [ ] Fill in `{note}`\n" for note in e["notes"])
     if e["tests"]:
         body += f"\n## Check\n\n```bash\npython scripts/course.py check {e['id']}\n```\n"
     if e["stubs"]:
-        body += "\n## Agreed before building\n\nInputs to test and expected results. Write them before the code:\n\n| Input | Expected result |\n|---|---|\n| | |\n"
-    return dict(title=f"[{label}] {e['id']}. {e['title']}", body=body, labels=["together" if e["owner"] == "both" else e["owner"].replace("_", "-")])
+        body += "\n## Before we build\n\nWhich inputs do we test, and what should come out? Fill this in before the code exists.\n\n| Input | Expected result |\n|---|---|\n| | |\n"
+    return dict(title=f"[{label}] {e['id']}: {e['title']}", body=body, labels=["together" if e["owner"] == "both" else e["owner"].replace("_", "-")])
 
 
 def review_issue(week: dict, label: str, guide: str) -> dict:
@@ -189,16 +194,16 @@ def review_issue(week: dict, label: str, guide: str) -> dict:
 
     check = week["check"]
     return dict(
-        title=f"[{label}] Discuss, check each other and close the week",
-        body=f"**Guide:** {guide}\n**Owner:** both, together\n\n"
-             f"## Decide before building\n\n**{week['question']}** Options and examples: `discussions/week{week['week']}.md`\n\n{box(week['decide'])}\n\n"
+        title=f"[{label}] Discuss, check each other, close the week",
+        body=f"For both of us. Guide: {guide}\n\n"
+             f"## Decide before we build\n\nThis week's discussion: {week['question']} The options are in `discussions/week{week['week']}.md`.\n\n{box(week['decide'])}\n\n"
              f"## The recommender developer checks\n\n{box(check['recommender'])}\n\n## The AI tools developer checks\n\n{box(check['ai_tools'])}\n\n"
-             f"## Done when\n\n{box(week['done_when'])}\n- [ ] The week is recorded in `project/06_weekly_record.md`\n",
+             f"## Done when\n\n{box(week['done_when'])}\n- [ ] The week is in `project/06_weekly_record.md`\n",
         labels=["together"])
 
 
 def plan_issues() -> list[dict]:
-    """One milestone per week, with one issue per exercise and task and one to close the week."""
+    """One milestone per week, one issue per exercise and task, and one more to close the week."""
     plans = []
     for week in COURSE["weeks"]:
         label, guide = f"Week {week['week']}", f"`{week['guide']}`"
@@ -206,20 +211,21 @@ def plan_issues() -> list[dict]:
         if week["week"] == 1:
             issues.append(dict(
                 title="[Week 1] Study the whole pipeline",
-                body="**Guide:** `study/README.md`\n**Owner:** both, together\n\n- [ ] Meeting 1: steps 1 to 4\n- [ ] Meeting 2: steps 5 to 12\n\n"
-                     "You are finished when both of you can do these without notes:\n\n" + "\n".join(f"- [ ] {d}" for d in COURSE["study_done_when"]) + "\n",
+                body="For both of us. Guide: `study/README.md`\n\n- [ ] Meeting 1: steps 1 to 4\n- [ ] Meeting 2: steps 5 to 12\n\n"
+                     "We're finished when we can both do these without notes:\n\n" + "\n".join(f"- [ ] {d}" for d in COURSE["study_done_when"]) + "\n",
                 labels=["study"]))
         issues += [exercise_issue(e, label, guide) for e in week["exercises"] if e["hours"]]
         for t in week["tasks"]:
-            output = f"\n**Write it in:** `{t['output']}`" if t["output"] else ""
-            issues.append(dict(title=f"[{label}] {t['title']}", body=f"{t['detail']}\n\n**Guide:** {guide}\n**Owner:** {OWNERS[t['owner']]}\n**Time:** about {t['hours']} h{output}\n", labels=["writing"]))
+            output = f" Write it in `{t['output']}`." if t["output"] else ""
+            who = "For both of us" if t["owner"] == "both" else f"For the {OWNERS[t['owner']]}"
+            issues.append(dict(title=f"[{label}] {t['title']}", body=f"{t['detail']}{output}\n\n{who}, {hours(t['hours'])}. Guide: {guide}\n", labels=["writing"]))
         issues.append(review_issue(week, label, guide))
-        plans.append(dict(title=f"{label}. {week['title']}", description=week["goal"], issues=issues))
+        plans.append(dict(title=f"{label}: {week['title']}", description=week["goal"], issues=issues))
     return plans
 
 
 def create_issues(repo: str, start: date | None, dry_run: bool) -> None:
-    """Create what is missing. Running it again does not create anything twice."""
+    """Create what's missing. You can run it again, it won't create anything twice."""
     plans = plan_issues()
     if start:
         end = start - timedelta(days=1)
@@ -249,7 +255,7 @@ def create_issues(repo: str, start: date | None, dry_run: bool) -> None:
         for issue in plan["issues"]:
             if issue["title"] not in existing:
                 github("POST", f"repos/{repo}/issues", {**issue, "milestone": milestones[plan["title"]]})
-                time.sleep(1)  # GitHub limits how quickly one account may create content
+                time.sleep(1)  # GitHub doesn't like it when you create things too fast
         print(plan["title"], flush=True)
 
 

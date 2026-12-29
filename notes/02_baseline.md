@@ -1,6 +1,6 @@
 # The first score
 
-Command: `python scripts/run_baseline.py`. Date: 
+From `python scripts/run_baseline.py`, run on:
 
 | List | Validation Recall@10 | Validation NDCG@10 | Recall@100 |
 |---|---|---|---|
@@ -10,7 +10,9 @@ Command: `python scripts/run_baseline.py`. Date:
 | Likes, last 30 days | | | |
 | Best rated, smoothed | | | |
 
-**Chosen on validation:** . **Its test score:**
+The one we chose on validation:
+
+Its test score:
 
 | Earlier ratings of the user | Users | Test Recall@10 | Test NDCG@10 |
 |---|---|---|---|
@@ -19,5 +21,6 @@ Command: `python scripts/run_baseline.py`. Date:
 | 5 to 9 | | | |
 | 10 or more | | | |
 
-- **Two runs gave the same file:** yes / no
-- **What surprised us:**
+Did two runs give the same file?
+
+What surprised us:

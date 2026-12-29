@@ -1,42 +1,44 @@
-# A/B test design
+# A/B test plan
 
-**When:** week 6, before any AI result can influence it. **Length:** one page.
+> We plan this test but don't run it, because we have no real customers. It shows how a shop would find out whether a new version is better. We write it in week 6, before we've seen any AI result that could influence it. No results on this page, ever.
 
-> **This test is planned, not run.** There are no real customers. The page shows how a shop would find out whether a new version is better. Never add results to it.
+## What it should decide
 
-## 1. Decision and hypothesis
+If it works, the shop will [[ ]]. If it doesn't, [[ ]].
 
-- **Decision:** [[If it works, the shop will ... If not, it will ...]]
-- **Hypothesis:** [[Replacing A with B raises one metric by at least this much, because ...]]
+We expect that replacing [[A]] with [[B]] raises [[one metric]] by at least [[amount]], because [[ ]].
 
-## 2. Design
+## The setup
 
-| Item | Choice |
+| | Choice |
 |---|---|
 | Who takes part | [[ ]] |
-| Assignment | By customer, [[50:50]], so one person always sees the same version |
+| How we split | By customer, [[50:50]], so one person always sees the same version |
 | One main metric, one value per customer | [[ ]] |
 | Must not get worse | Response time, errors, returned products, [[ ]] |
 | Smallest change worth acting on | [[amount, and the business reason]] |
 
-## 3. Size and duration
+## How many people, and how long
 
     customers per group ≈ 16 × standard deviation² ÷ smallest change²
 
-The rule of thumb assumes 5% significance and 80% power.
+That's a rule of thumb for 5% significance and 80% power.
 
-| Input | Value | Label |
+| Input | Value | Where it comes from |
 |---|---|---|
-| Standard deviation per customer | [[ ]] | [A] |
+| Standard deviation per customer | [[ ]] | assumed |
 | Customers per group | [[ ]] | calculated |
-| New participants a day | [[low / middle / high]] | [A] |
+| New participants a day | [[low / middle / high]] | assumed |
 | Duration, in full weeks | [[ ]] | calculated |
 
-> **Example with assumed inputs.** 5% of visitors buy. A share p has the variance p × (1 − p), here 0.0475. To see a rise from 5.0% to 5.5% we need 16 × 0.0475 ÷ 0.005² = 30,400 visitors per group. To see half that rise we need four times as many.
+> An example with assumed inputs: 5% of visitors buy. A share p has the variance p × (1 − p), here 0.0475. To see a rise from 5.0% to 5.5% we need 16 × 0.0475 ÷ 0.005² = 30,400 visitors per group. To see half that rise we need four times as many.
 
-## 4. Fixed before the start
+## Rules we fix before the start
 
-- **Stop early only if** [[something that must not get worse crosses its limit]]. Not because the result already looks good.
-- **Check the split first.** If the group sizes differ more than chance allows, find the cause before reading any result.
-- **We ship if:** [[ ]]
-- **What our offline scores showed, and what they cannot show:** [[ ]]
+We only stop early if [[something that must not get worse crosses its limit]]. A result that already looks good is no reason to stop.
+
+First we check the split. If the group sizes differ more than chance allows, we find out why before we read any result.
+
+We ship if [[ ]].
+
+What our offline scores showed, and what they can't tell us: [[ ]]

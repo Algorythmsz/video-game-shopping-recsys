@@ -6,7 +6,7 @@ Last week. We turn what we have into something you can talk to, and we write dow
 
 The assistant reuses nearly everything. You type a request, it works out the price limit and the console, plain code filters the products, and the reordering from last week does the rest. Before the answer goes out, a self-check looks for products, prices or quotes that don't exist. The only page we build is a simple chat window.
 
-It has to run behind a login, because it quotes reviews and the dataset has no licence.
+It has to run behind a login, because it quotes reviews and the dataset has no license.
 
 The other half of the week is the report. For each AI feature we say one of three things: use it, use it under certain conditions, or leave it out. Each one needs a number behind it.
 

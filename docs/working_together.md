@@ -15,7 +15,7 @@ We start with half an hour together. Open the weekly guide, go through the discu
 
 Then everybody builds, one branch per issue and small pull requests. In each one, name the file to read first and what to look at. If the other side isn't ready, make some data with `python scripts/make_sample_data.py` and keep going.
 
-We read each other's pull requests within 48 hours. Write two or three sentences on what you think the change does and ask about anything unclear or risky. A question is a perfectly good review. Also run what the other one built. "Check each other" in the weekly guide says what to try, and if something goes wrong, open a problem report.
+We read each other's pull requests within 48 hours. Write two or three sentences on what you think the change does and ask about anything unclear or risky. A question is a perfectly good review. Also run what the other one built. The weekly guide says what to try. If something goes wrong, open a problem report.
 
 At the end of the week we take another half hour. For each problem we decide to fix it now, postpone it, or write it down as a limitation, and we mark each other's work in the [weekly record](../project/06_weekly_record.md). Then each of us explains in five minutes how the other one's part works. If you can't, you've found out what to read next.
 

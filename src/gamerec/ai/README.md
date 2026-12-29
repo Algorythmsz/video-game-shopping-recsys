@@ -1,8 +1,8 @@
-# `gamerec/ai`: from taste text to shopping assistant
+# The AI part
 
-This folder reads reviews, reorders the 20 candidates of the recommender and answers requests in words. Start with [docs/ai_overview.md](../../../docs/ai_overview.md). It says who builds what, and what to use while the other part is not ready.
+The code in here reads reviews, reorders the recommender's 20 candidates, and answers requests in words. If you're new to it, read the [overview](../../../docs/ai_overview.md) first. It also says what to use while the other part isn't ready.
 
-## How the files fit together
+## How the files connect
 
 ```mermaid
 flowchart LR
@@ -29,31 +29,29 @@ flowchart LR
   A --> Q[self_check.py] --> W[web.py<br>chat page with login]
 ```
 
-## Files
+## File by file
 
-"Written by" says who fills in the blanks. "Provided" means there is nothing to fill in.
-
-| File | What it does | Takes in | Gives out | Written by | Tests in `tests/ai/` |
+| File | What it does | In | Out | Who | Tests in `tests/ai/` |
 |---|---|---|---|---|---|
-| [`formats.py`](formats.py) | The shared data shapes, reading and writing them, checks on the hand-over | Parquet, npz and jsonl files | `Product`, `Review`, `EvalCase`, `TasteProfile`, `Ordering` | Provided | `test_ai_formats.py` |
+| [`formats.py`](formats.py) | The data formats we share, reading and writing them, and checks on what the recommender hands over | Parquet, npz and jsonl files | `Product`, `Review`, `EvalCase`, `TasteProfile`, `Ordering` | Given | `test_ai_formats.py` |
 | [`lookup.py`](lookup.py) | Product facts, title search, which reviews may be read | Products, reviews, a time limit | Facts, product ids, reviews | AI tools, 7-6 | `test_7_6_lookup.py` |
 | [`embedding.py`](embedding.py) | Texts to vectors, nearest products | Texts | Vectors of length 1 | AI tools, 7-1 | `test_7_1_embedding.py` |
 | [`review_search.py`](review_search.py) | BM25, vector search and both together | A question, product ids | The best reviews | AI tools, 7-2 | `test_7_2_review_search.py` |
-| [`taste.py`](taste.py) | Chooses the customers, summarises their reviews as tastes with quotes, checks the quotes, counts the cost | One customer's reviews | `TasteProfile` | AI tools, 7-3 and 7-4 | `test_7_3_taste.py`, `test_7_4_taste_run.py` |
+| [`taste.py`](taste.py) | Picks the customers, turns their reviews into tastes with quotes, checks the quotes, counts the cost | One customer's reviews | `TasteProfile` | AI tools, 7-3 and 7-4 | `test_7_3_taste.py`, `test_7_4_taste_run.py` |
 | [`reorder_embedding.py`](reorder_embedding.py) | Reordering 1: closeness to the tastes | Tastes, 20 candidates, vectors | `Ordering` | Recommender, 7-10 | `test_7_10_reorder_embedding.py` |
 | [`reorder_llm.py`](reorder_llm.py) | Reordering 2: one LLM call, and the repair of its list | Tastes, 20 candidates | `Ordering` | AI tools, 7-11 | `test_7_11_reorder_llm.py` |
 | [`agent.py`](agent.py) | The agent loop, and reordering 3 with review lookups | Tastes, 20 candidates, a search | `Ordering` | Together, 7-7 | `test_7_7_agent.py` |
 | [`compare.py`](compare.py) | Compares the four orderings, measures two biases | `Ordering` lists, eval cases | Two tables | Together, 7-5 | `test_7_5_compare.py` |
 | [`filters.py`](filters.py) | Price and console conditions | Product ids, `Conditions` | Matching ids, number of unknown ones | AI tools, 7-12 | `test_7_12_filters.py` |
-| [`self_check.py`](self_check.py) | Finds invented products, prices and quotes | The planned answer | A list of problems | Recommender, S-1 | `test_s_1_self_check.py` |
+| [`self_check.py`](self_check.py) | Finds made-up products, prices and quotes | The planned answer | A list of problems | Recommender, S-1 | `test_s_1_self_check.py` |
 | [`assistant.py`](assistant.py) | The shopping assistant with four tools | A request in words | Text, at most 3 products | Together, 7-13 | `test_7_13_assistant.py` |
 | [`requests30.py`](requests30.py) | Scores the 30 requests, compares two graders | Answers, grades | Scores, agreement | AI tools, 7-8 | `test_7_8_requests.py` |
-| [`report.py`](report.py) | Turns the table into a verdict, makes the blind grading sheet | A table row, your limits | Verdict, sheet and key | Together, 7-9 | `test_7_9_report.py` |
-| [`llm.py`](llm.py) | The only file that calls Claude. Counts tokens and money | Prompt | Reply | Provided | `test_ai_formats.py` |
-| [`fake_llm.py`](fake_llm.py) | Matches words, so that scripts run without a key. Its results mean nothing | Prompt | Reply | Provided | used by the scripts |
-| [`web.py`](web.py) | A small chat page behind a login | `APP_USER`, `APP_PASSWORD` | A web page | Provided | `test_7_13_assistant.py` |
+| [`report.py`](report.py) | Turns the table into a verdict, makes the blind grading sheet | A table row, our limits | Verdict, sheet and key | Together, 7-9 | `test_7_9_report.py` |
+| [`llm.py`](llm.py) | The only file that calls Claude. Counts tokens and money | Prompt | Reply | Given | `test_ai_formats.py` |
+| [`fake_llm.py`](fake_llm.py) | Just matches words, so the scripts run without a key. Its results mean nothing | Prompt | Reply | Given | used by the scripts |
+| [`web.py`](web.py) | A small chat page behind a login | `APP_USER`, `APP_PASSWORD` | A web page | Given | `test_7_13_assistant.py` |
 
-`tests/ai/ai_fakes.py` holds the invented products and a scripted LLM. No test calls a real LLM.
+The tests use made-up products and a scripted LLM from `tests/ai/ai_fakes.py`. None of them calls a real LLM.
 
 ## Scripts
 
@@ -67,8 +65,8 @@ flowchart LR
 | [`ai_assistant.py`](../../../scripts/ai_assistant.py) | Chat, 30 requests, chat page |
 | [`ai_common.py`](../../../scripts/ai_common.py) | Paths and loading shared by the others |
 
-## What must not go into Git
+## Keep out of Git
 
-Reviews, product files, taste texts, answers and grading sheets. They contain text from the dataset, which has no stated licence. The API key and the login do not go in either.
+Reviews, product files, taste texts, answers and grading sheets all contain text from the dataset, and that doesn't come with a license. The API key and the login stay out as well.
 
 [← All code](../README.md)

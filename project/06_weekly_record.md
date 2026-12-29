@@ -1,91 +1,91 @@
 # Weekly record
 
-**When:** at the end of every week, 10 minutes. Each of you marks the **other’s** work, and you mark shared work together.
+At the end of every week we take ten minutes for this page. Each of us marks the other one's work, and we do the shared parts together.
 
-**Passed** needs evidence: a number, a link or a command. **Not verified** is an honest answer. A target that is missed on purpose is **Failed**, with one line about the cause.
+"Passed" needs something to back it up, like a number, a link or a command. If we didn't check something, we write "not verified", that's fine. If we missed something, we write "failed" and one line about why, even if we meant to skip it.
 
-## Week 1. Understand the whole path first
+## Week 1: how does a recommender work?
 
-| Criterion | Result | Evidence |
+| | Result | Evidence |
 |---|---|---|
-| Both of you can draw the path from data to recommendation without notes. | | |
-| The goal page and D-001 to D-003 are agreed. | | |
-| `notes/01_data.md` says whether the ratings can be trusted. | | |
+| We can both draw the path from raw data to the screen without notes | | |
+| The goal page and D-001 to D-003 are filled in | | |
+| `notes/01_data.md` says whether we trust the ratings | | |
 
-**Can each of you explain the other’s part?** Recommender developer: ___ AI tools developer: ___
+Can the recommender side explain the AI part? ___ And the other way round? ___
 
-## Week 2. Data, a fair test and the first score
+## Week 2: how do we know a recommendation is good?
 
-| Criterion | Result | Evidence |
+| | Result | Evidence |
 |---|---|---|
-| Two runs give the same numbers. | | |
-| A test fails when training data contains anything from the test period. | | |
-| Users with few ratings have their own row in `notes/02_baseline.md`. | | |
-| The data analysis names three things that could mislead you later. | | |
+| Two runs give the same numbers | | |
+| A test fails if anything from the test period is in the training data | | |
+| Users with few ratings have their own row in `notes/02_baseline.md` | | |
+| The data page names three things that could mislead us later | | |
 
-**Can each of you explain the other’s part?** Recommender developer: ___ AI tools developer: ___
+Can the recommender side explain the AI part? ___ And the other way round? ___
 
-## Week 3. First model and API
+## Week 3: a first model, and an API around it
 
-| Criterion | Result | Evidence |
+| | Result | Evidence |
 |---|---|---|
-| The API returns 10 products for a known user, and popular products for an unknown one. | | |
-| ALS and the popular list stand in one table, with a 95% interval. | | |
-| The tools find a product by words and return its facts and reviews. | | |
+| The API returns 10 products for a known user and popular ones for an unknown user | | |
+| ALS and the popular list are in one table, with a 95% interval | | |
+| The tools find a product by words and return its facts and reviews | | |
 
-**Can each of you explain the other’s part?** Recommender developer: ___ AI tools developer: ___
+Can the recommender side explain the AI part? ___ And the other way round? ___
 
-## Week 4. Online: Docker, Cloud Run and Kubernetes
+## Week 4: putting it online
 
-| Criterion | Result | Evidence |
+| | Result | Evidence |
 |---|---|---|
-| The public URL works on a phone, and shows only product number, name and score. | | |
-| Each of you has deployed alone and rolled back once. | | |
-| On Kubernetes the API kept answering while one copy was stopped. | | |
-| `project/03_speed_and_cost.md` is filled in. | | |
+| The public URL works on a phone and only shows product number, name and score | | |
+| Each of us has deployed alone and rolled back once | | |
+| On Kubernetes, the API kept answering while one copy was stopped | | |
+| `project/03_speed_and_cost.md` is filled in | | |
 
-**Can each of you explain the other’s part?** Recommender developer: ___ AI tools developer: ___
+Can the recommender side explain the AI part? ___ And the other way round? ___
 
-## Week 5. Deep learning, embeddings and review search
+## Week 5: a neural model, and searching the reviews
 
-| Criterion | Result | Evidence |
+| | Result | Evidence |
 |---|---|---|
-| Recall@100 of every model stands in one table, on the same users, with new products in their own column. | | |
-| The service uses the better list. If the new one is worse, the old one stays, and the decision log says why. | | |
-| Review search is compared: words, meaning, and both. | | |
+| Recall@100 of every model is in one table, on the same users, with new products in their own column | | |
+| The service uses the better list, and the decision log says why | | |
+| Review search is compared three ways: words, meaning, both | | |
 
-**Can each of you explain the other’s part?** Recommender developer: ___ AI tools developer: ___
+Can the recommender side explain the AI part? ___ And the other way round? ___
 
-## Week 6. Ranking and tastes in words
+## Week 6: from what people bought to why they liked it
 
-| Criterion | Result | Evidence |
+| | Result | Evidence |
 |---|---|---|
-| A table shows whether the ranking model beats the order of the candidates. | | |
-| Every line of a taste text has a review behind it. | | |
-| A product the LLM invents never reaches the list. | | |
-| The A/B test design is written. | | |
+| A table shows whether the ranking model beats the order it started from | | |
+| Every line of a taste text has a review behind it | | |
+| A product the LLM made up never gets into the list | | |
+| The A/B test page is written | | |
 
-**Can each of you explain the other’s part?** Recommender developer: ___ AI tools developer: ___
+Can the recommender side explain the AI part? ___ And the other way round? ___
 
-## Week 7. The agent, and the big comparison
+## Week 7: is the agent worth it?
 
-| Criterion | Result | Evidence |
+| | Result | Evidence |
 |---|---|---|
-| One table shows all four ways with a 95% interval, response time and cost. | | |
-| It also says how often the hidden product was among the 20. | | |
-| Limits were committed before the results. | | |
-| When the LLM is down, the service answers in the order of the ranking model. | | |
+| One table shows all four versions with 95% intervals, response time and cost | | |
+| It also says how often the hidden product was among the 20 at all | | |
+| The limits were committed before the results | | |
+| When the LLM is down, we get the ranking model's order | | |
 
-**Can each of you explain the other’s part?** Recommender developer: ___ AI tools developer: ___
+Can the recommender side explain the AI part? ___ And the other way round? ___
 
-## Week 8. Assistant, verdict and demo
+## Week 8: the assistant, the report and the demo
 
-| Criterion | Result | Evidence |
+| | Result | Evidence |
 |---|---|---|
-| No product is recommended that does not exist. | | |
-| No taste is saved without the customer’s yes. | | |
-| The assistant runs behind a login, because it shows reviews. | | |
-| Someone else ran the project in ten minutes with only the README. | | |
-| Every AI feature has a verdict with a number behind it. | | |
+| No product is recommended that doesn't exist | | |
+| No taste is saved unless the customer said yes | | |
+| The assistant runs behind a login | | |
+| Someone else got the project running in ten minutes with only the README | | |
+| Every AI feature has a verdict with a number behind it | | |
 
-**Can each of you explain the other’s part?** Recommender developer: ___ AI tools developer: ___
+Can the recommender side explain the AI part? ___ And the other way round? ___

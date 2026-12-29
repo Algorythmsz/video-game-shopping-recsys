@@ -12,7 +12,7 @@ We don't look at how the individual models work yet. ALS comes in week 3 and the
 
 ## What we need to decide
 
-By Sunday we need a main metric, the dates that split the data into training, validation and test, and an answer to what we can show in public when the dataset has no licence. They go into the [decision log](../project/02_decision_log.md) as D-001, D-002 and D-003. The study notes and the discussion cover all three.
+By Sunday we need a main metric, the dates that split the data into training, validation and test, and an answer to what we can show in public when the dataset has no license. They go into the [decision log](../project/02_decision_log.md) as D-001, D-002 and D-003. The study notes and the discussion cover all three.
 
 ## What we build
 

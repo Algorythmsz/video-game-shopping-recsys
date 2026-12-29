@@ -106,7 +106,7 @@ The dataset has ratings, review texts, product descriptions, image links and pri
 | All video games | 2.8M | 137,000 | 4.6M |
 | 5-core (at least 5 ratings per user and product) | 94,800 | 25,600 | 814,600 |
 
-One thing to be careful about: the dataset doesn't state a licence. That's why there are no reviews, images or product files in this repo, and why `.gitignore` blocks them. The public API only returns the product number, name and score. The assistant quotes reviews, so it stays behind a login.
+One thing to be careful about: the dataset doesn't state a license. That's why there are no reviews, images or product files in this repo, and why `.gitignore` blocks them. The public API only returns the product number, name and score. The assistant quotes reviews, so it stays behind a login.
 
 It also can't tell us everything. There are no clicks, so we don't know what people saw and skipped. We know when a review was written, but not when the game was bought. Prices are from 2023. And past reviews can't show whether a real customer would buy more, you'd need an A/B test in a real shop for that.
 

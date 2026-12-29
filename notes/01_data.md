@@ -1,6 +1,6 @@
-# What is in the data
+# What's in the data
 
-## 1. First look (exercise 0-1)
+## First look (0-1)
 
 | | Our number | Published |
 |---|---|---|
@@ -11,9 +11,9 @@
 | Share of 4 and 5 stars | | |
 | Repeated user and product pairs | | |
 
-**Can we trust the file?** Yes or no, and why:
+Do we trust the file? Why?
 
-## 2. Analysis (exercise 0-1b)
+## A closer look (0-1b)
 
 | Question | Answer | What it means for us |
 |---|---|---|
@@ -24,7 +24,7 @@
 | Words in the median review | | |
 | 5-star reviews about the delivery, out of 30 | | |
 
-**Three things in this data that could mislead us later:**
+Three things in this data that could mislead us later:
 
 1.
 2.

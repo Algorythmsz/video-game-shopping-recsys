@@ -5,7 +5,7 @@
 | 1 | 10 | 10 | | | Starting values |
 | 2 | | | | | |
 
-**Test period, once.** Command:
+Test period, run once with this command:
 
 | | Popular | ALS | Difference with 95% interval |
 |---|---|---|---|
@@ -13,5 +13,6 @@
 | Users with 1 to 4 earlier ratings | | | |
 | Users with 10 or more | | | |
 
-- **Ten products closest to** ... **:** do they make sense?
-- **Is ALS worth running?** One sentence:
+The ten products closest to ... Do they make sense?
+
+Is ALS worth running? One sentence:

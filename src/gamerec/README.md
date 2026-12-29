@@ -1,25 +1,25 @@
-# The code: `src/gamerec/`
+# The code
 
-Everything the service is made of. The files here belong to the recommender. The AI part has its own folder, [`ai/`](ai/README.md).
+This is the package itself. The files here are the recommender, and the AI part has its own folder, [`ai/`](ai/README.md).
 
-**Given** means finished code: read it, there is no need to change it. A name with a number means that this person fills in the blanks of that exercise.
+Some files are finished and marked "given". You don't have to change them, but do read them. The others have blanks, and the table at the end says who fills them in and in which exercise.
 
 ## Structure
 
 ```text
 src/gamerec/
-├── ratings.py      Loads the ratings and checks whether they can be trusted
-├── products.py     Cleans the product and review files, and recognises the console from the text
-├── split.py        Cuts the ratings at two moments and proves that nothing from the future leaks
-├── metrics.py      Scores lists with Recall@K and NDCG@K, and compares two models with an interval
-├── popularity.py   The simplest recommender: the same popular products for everybody
-├── periods.py      Decides who is judged on what, so every model is compared in the same way
-├── als.py          First personal model, ALS
+├── ratings.py      Loads the ratings and checks if we can trust them
+├── products.py     Cleans the product and review files and finds the console in the text
+├── split.py        Cuts the ratings at two dates and checks that nothing from the future leaks
+├── metrics.py      Recall@K, NDCG@K, and an interval for the difference between two models
+├── popularity.py   The simplest recommender, the same popular products for everybody
+├── periods.py      Decides which users and products we score, the same for every model
+├── als.py          ALS, the first model with personal lists
 ├── two_tower.py    Neural model with one side for users and one for products
 ├── images.py       Joins text and picture vectors, and finds pictures with words
 ├── ranker.py       Small ranking model that cuts 100 candidates to 20
 ├── api.py          The public web service
-├── smoke.py        Calls a deployed address and reports wrong answers
+├── smoke.py        Calls a deployed URL and reports wrong answers
 ├── paths.py        Where data and results are kept
 └── ai/             Tastes, review search, tools, agent and assistant
 ```
@@ -42,30 +42,26 @@ flowchart LR
     top --> metrics
 ```
 
-1. **Data.** `ratings.py` loads, `split.py` cuts by date, and `periods.py` decides who is judged on what.
-2. **Candidates.** `popularity.py`, `als.py` and `two_tower.py` each pick 100 of 26,000 products per user. You keep the best one.
-3. **Ranking.** `ranker.py` puts the best 20 first.
-4. **Service.** `api.py` returns these lists. The code in `ai/` reorders them by taste.
-5. **Measurement.** `metrics.py` scores every list in the same way.
+The ratings come in through `ratings.py`, `split.py` cuts them by date, and `periods.py` decides which users and products we score. `popularity.py`, `als.py` and `two_tower.py` each pick 100 of the 26,000 products per user, and we keep whichever does best. From those, `ranker.py` picks the 20 that `api.py` can serve and that the code in `ai/` reorders by taste. `metrics.py` scores all of these lists the same way.
 
-Most files do not import each other. The commands in [`scripts/`](../../scripts/README.md) call them in this order and pass files between them. The formats are in [Data formats](../../docs/data_formats.md).
+Most of these files don't import each other. The commands in [`scripts/`](../../scripts/README.md) call them in this order and pass files between them, in the formats described in [data formats](../../docs/data_formats.md).
 
-## What each file does
+## File by file
 
-| File | What it does | Takes in | Gives out | Written by | Tests |
+| File | What it does | In | Out | Who | Tests |
 |---|---|---|---|---|---|
-| [`ratings.py`](ratings.py) | Loads the ratings and checks whether they can be trusted | Ratings file | One clean table, a summary | Recommender (0-1) | [`test_ratings.py`](../../tests/test_ratings.py) |
-| [`products.py`](products.py) | Cleans the product and review files, and recognises the console from the text | Raw files | Tables of products, reviews, picture links | Given | [`test_products.py`](../../tests/test_products.py) |
-| [`split.py`](split.py) | Cuts the ratings at two moments and proves that nothing from the future leaks | Ratings | Training, validation and test tables | Recommender (0-2) | [`test_split.py`](../../tests/test_split.py) |
-| [`metrics.py`](metrics.py) | Scores lists with Recall@K and NDCG@K, and compares two models with an interval | Lists, liked products | Scores | AI tools (0-3) | [`test_metrics.py`](../../tests/test_metrics.py) |
-| [`popularity.py`](popularity.py) | The simplest recommender: the same popular products for everybody | Training ratings | One list per user | Recommender (0-4) | [`test_popularity.py`](../../tests/test_popularity.py) |
-| [`periods.py`](periods.py) | Decides who is judged on what, so every model is compared in the same way | All ratings | Users, answers, saved lists | Given | – |
-| [`als.py`](als.py) | First personal model, ALS | Likes | Vectors for users and products, top lists | Recommender (1-1, 1-2) | [`test_als.py`](../../tests/test_als.py)<br>[`test_recommend.py`](../../tests/test_recommend.py) |
+| [`ratings.py`](ratings.py) | Loads the ratings and checks if we can trust them | Ratings file | One clean table, a summary | Recommender (0-1) | [`test_ratings.py`](../../tests/test_ratings.py) |
+| [`products.py`](products.py) | Cleans the product and review files and finds the console in the text | Raw files | Tables of products, reviews, picture links | Given | [`test_products.py`](../../tests/test_products.py) |
+| [`split.py`](split.py) | Cuts the ratings at two dates and checks that nothing from the future leaks | Ratings | Training, validation and test tables | Recommender (0-2) | [`test_split.py`](../../tests/test_split.py) |
+| [`metrics.py`](metrics.py) | Recall@K, NDCG@K, and an interval for the difference between two models | Lists, liked products | Scores | AI tools (0-3) | [`test_metrics.py`](../../tests/test_metrics.py) |
+| [`popularity.py`](popularity.py) | The simplest recommender, the same popular products for everybody | Training ratings | One list per user | Recommender (0-4) | [`test_popularity.py`](../../tests/test_popularity.py) |
+| [`periods.py`](periods.py) | Decides which users and products we score, the same for every model | All ratings | Users, answers, saved lists | Given | – |
+| [`als.py`](als.py) | ALS, the first model with personal lists | Likes | Vectors for users and products, top lists | Recommender (1-1, 1-2) | [`test_als.py`](../../tests/test_als.py)<br>[`test_recommend.py`](../../tests/test_recommend.py) |
 | [`two_tower.py`](two_tower.py) | Neural model with one side for users and one for products | Likes, text and picture vectors | Vectors in one shared space | Recommender (2-1) | [`test_two_tower.py`](../../tests/test_two_tower.py) |
 | [`images.py`](images.py) | Joins text and picture vectors, and finds pictures with words | Vectors | One content vector per product | AI tools (2-9) | [`test_images.py`](../../tests/test_images.py) |
 | [`ranker.py`](ranker.py) | Small ranking model that cuts 100 candidates to 20 | Candidates, earlier ratings | The best 20 per user | Recommender (3-2) | [`test_ranker.py`](../../tests/test_ranker.py) |
-| [`api.py`](api.py) | The public web service. Looks up lists that were computed in advance | `artifacts/recommendations.jsonl` | JSON | Recommender (1-3) | [`test_api.py`](../../tests/test_api.py) |
-| [`smoke.py`](smoke.py) | Calls a deployed address and reports wrong answers | URL | List of problems | Together (1-4) | [`test_smoke.py`](../../tests/test_smoke.py) |
-| [`paths.py`](paths.py) | Where data and results are kept. `GAMEREC_HOME=sample` switches to the invented shop | – | Paths | Given | – |
+| [`api.py`](api.py) | The public web service. Looks up lists we computed beforehand | `artifacts/recommendations.jsonl` | JSON | Recommender (1-3) | [`test_api.py`](../../tests/test_api.py) |
+| [`smoke.py`](smoke.py) | Calls a deployed URL and reports wrong answers | URL | List of problems | Together (1-4) | [`test_smoke.py`](../../tests/test_smoke.py) |
+| [`paths.py`](paths.py) | Where data and results are kept. `GAMEREC_HOME=sample` switches to the made-up shop | – | Paths | Given | – |
 
-The file `__init__.py` is empty. It tells Python that the folder is a package.
+`__init__.py` is empty. Python needs it to treat the folder as a package.

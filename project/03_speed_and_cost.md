@@ -1,8 +1,8 @@
 # Speed and cost of the first deployment
 
-**When:** week 4, together. **Length:** one page.
+We measure this together in week 4. One page is enough.
 
-| Question | Answer [M] | Command or screen |
+| What | Measured | Command or screen |
 |---|---|---|
 | First request after 20 quiet minutes | [[ ]] ms | `python scripts/time_requests.py <url>` |
 | The next 100: middle value, and p95 | [[ ]] ms, [[ ]] ms | the same |
@@ -11,17 +11,17 @@
 | Time to go back to the old version | [[ ]] s | stopwatch |
 | Failed requests while a pod was stopped | [[ ]] | `python scripts/watch_requests.py <url>` |
 
-Measured from [[place and network]]. The times include the way over the internet.
+We measured from [[place and network]], so the times include the way over the internet.
 
 ## Cost per month
 
-| | Requests a month [A] | Cost | Source |
+| | Requests a month (assumed) | Cost | Source |
 |---|---|---|---|
 | Our demo | [[ ]] | [[ ]] | [Cloud Run pricing](https://cloud.google.com/run/pricing) |
-| The invented shop, 40,000 visitors a day | [[ ]] | [[ ]] | |
+| The made-up shop, 40,000 visitors a day | [[ ]] | [[ ]] | |
 
-## What we would do
+## What we'd do
 
-- **One instance always ready, yes or no?** [[ ]]
-- **We roll back when:** [[one number]]
-- **We would move to Kubernetes when:** [[ ]]
+- Keep one instance always ready, yes or no? [[ ]]
+- We roll back when [[one number]]
+- We'd move to Kubernetes when [[ ]]

@@ -1,27 +1,25 @@
 # Goals and requirements
 
-**When:** week 1, together. **Length:** one page after you delete the guidance.
+> We fill this in together in week 1 and delete the grey text afterwards. It should fit on one page. `[[...]]` is a blank. Put a label on every number: **[M]** if we measured it, with the command, **[A]** if we assume it, with a low and a high value, **[P]** if it's planned.
 
-> `[[...]]` marks a blank. Numbers carry a label: **[M]** measured, with the command. **[A]** assumed, with a low and a high value. **[P]** planned, not done.
+## The problem
 
-## 1. Problem and goal
-
-Who has the problem, what happens today, and what can we decide at the end? Name no technology.
+Who has the problem, what happens today, and what do we want to be able to decide at the end? No technology here.
 
 [[Two or three sentences]]
 
-> **Example.** Two customers give the same racing game five stars, one for the driving and one for playing with a friend. The shop treats them the same. After eight weeks we can say whether reading their reasons leads to better recommendations, and whether that is worth its cost.
+> For example: two customers give the same racing game five stars, one for the driving and one because they play it with a friend. The shop treats them the same. After eight weeks we can say whether reading their reasons leads to better recommendations, and whether that's worth what it costs.
 
-## 2. Requests customers might make
+## What customers might ask for
 
-Each of you writes five, without showing them first. The AI tools developer turns all ten into requirements that can be tested.
+Each of us writes five, without showing them to the other. The AI side turns all ten into requirements we can test.
 
 | # | Request in the customer's words | Requirement | How we test it |
 |---|---|---|---|
 | 1 | [["A game for Switch under $30 to play with a friend"]] | [[Every result runs on Switch and costs less than $30]] | [[Compare with the product data]] |
 | 2 | [[ ]] | [[ ]] | [[ ]] |
 
-## 3. How we measure success
+## How we measure success
 
 | What | Compared with | Metric | Target |
 |---|---|---|---|
@@ -30,19 +28,21 @@ Each of you writes five, without showing them first. The AI tools developer turn
 | The service | None | p95 response time, error rate | [[ ]] |
 | Requests in words | Filters only | Share of requests with all conditions met | [[ ]] |
 
-## 4. Limits
+## Limits
 
-- **Not included:** payment, orders, real customers, claims about sales.
-- **Hours a week:** recommender developer [[ ]], AI tools developer [[ ]]
-- **Spending limit:** [[cloud]] and [[LLM calls]]
-- **First thing we drop:** picture vectors. Then the Kubernetes lab. **Never dropped:** the evaluation code, the deployment, the four-way comparison.
-- **What may be public:** the dataset states no licence. [[Public: product number, name and score. Reviews and pictures only behind a login. Nothing from the dataset on GitHub.]]
+We don't do payment, orders or real customers, and we don't claim anything about sales.
 
-## 5. Three biggest risks
+We have [[ ]] hours a week for the recommender and [[ ]] for the AI part, and we spend at most [[ ]] on cloud and [[ ]] on LLM calls.
+
+If time runs out we drop the picture vectors first and the Kubernetes lab second. We keep the evaluation code, the deployment and the four-way comparison whatever happens.
+
+What we may publish: the dataset doesn't come with a license. [[Public: product number, name and score. Reviews and pictures only behind a login. Nothing from the dataset on GitHub.]]
+
+## What could go wrong
 
 | Risk | How we notice | What we do |
 |---|---|---|
-| [[We run out of time]] | [[Two weeks in a row are not finished]] | [[Drop the next item from section 4]] |
+| [[We run out of time]] | [[Two weeks in a row are not finished]] | [[Drop the next item from the list above]] |
 | [[ ]] | [[ ]] | [[ ]] |
 
-**Agreed by both on:** [[date]]
+Agreed by both of us on [[date]].

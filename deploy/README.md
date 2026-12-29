@@ -1,4 +1,6 @@
-# Running the service: `deploy/`
+# Running the service
+
+One image, three places to run it: our laptops, Cloud Run, and a small Kubernetes cluster to practise on.
 
 ```mermaid
 flowchart LR
@@ -9,10 +11,10 @@ flowchart LR
     image --> kind[kind: Kubernetes lab]
 ```
 
-| File | What it does | Written by |
+| File | What it does | Who |
 |---|---|---|
 | [`Dockerfile`](Dockerfile) | Builds the image from the API and one recommendation file | Given |
-| [`Dockerfile.dockerignore`](Dockerfile.dockerignore) | Lets only four files into the image, so no reviews or keys can slip in | Given |
+| [`Dockerfile.dockerignore`](Dockerfile.dockerignore) | Only lets four files into the image, so no reviews or keys slip in | Given |
 | [`kubernetes/app.yaml`](kubernetes/app.yaml) | How the API runs on Kubernetes: copies, health checks, memory, address | Together (1-7) |
 | [`kubernetes/kind.yaml`](kubernetes/kind.yaml) | The local cluster | Given |
 

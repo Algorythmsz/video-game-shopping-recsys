@@ -1,6 +1,6 @@
-# Notes: are the taste texts supported? (7-3, 7-4)
+# Do the reviews support the taste texts? (7-3, 7-4)
 
-Prompt version: . Model: . Date: . Period: valid
+Prompt version, model and date (validation period only):
 
 | | Number |
 |---|---|
@@ -10,12 +10,13 @@ Prompt version: . Model: . Date: . Period: valid
 | Tastes removed by the code check | |
 | Cost per customer (measured) | |
 
-## 20 customers read by both of us
+## 20 customers, read by both of us
 
-| | Tastes | Quote supports it | Quote is real, conclusion is not |
+| | Tastes | Quote supports it | Quote is real, conclusion isn't |
 |---|---|---|---|
 | First reader | | | |
 | Second reader | | | |
 
-**The most common mistake:**
-**What we changed in the prompt, and what it did:**
+The most common mistake:
+
+What we changed in the prompt, and what that did:

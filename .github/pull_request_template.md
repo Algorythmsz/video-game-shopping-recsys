@@ -1,23 +1,25 @@
-## What changed and why
+## What changed, and why
 
 Issue:
 
 ## For the reviewer
 
-- **Read first:** <!-- one file or function -->
-- **Look for:** <!-- copy from "Check each other" in the weekly guide -->
-- **Try by hand:** <!-- commands to run -->
+Read this first: <!-- one file or function -->
 
-## How it was checked
+Look for: <!-- see "review" in the weekly guide -->
+
+Try it with: <!-- commands -->
+
+## Checks
 
 - [ ] `python scripts/course.py check <week>`
 - [ ] Numbers before and after, with the command:
-- [ ] No reviews, product files, pictures or keys in this change
+- [ ] No reviews, product files, pictures or keys in here
 
-## Review
+## Review (the other one fills this in)
 
-<!-- Filled in by the other developer -->
+What this change does, in my own words:
 
-- **In my own words, this change does:**
-- **Tested by hand:**
-- **Open questions or risks:**
+What I tried by hand:
+
+Open questions or risks:

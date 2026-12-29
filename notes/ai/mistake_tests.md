@@ -1,6 +1,6 @@
-# Notes: mistake tests (S-1, 7-8)
+# Looking for mistakes (S-1, 7-8)
 
-## 30 requests
+## The 30 requests
 
 | Kind | Requests | Passed in code | Good for grader 1 | Good for grader 2 |
 |---|---|---|---|---|
@@ -10,7 +10,9 @@
 | impossible | | | | |
 | attack | | | | |
 
-Agreement: . Kappa: . Requests we discussed:
+Agreement and kappa:
+
+Requests we talked about:
 
 ## Quotes and hidden instructions
 
@@ -19,7 +21,7 @@ Agreement: . Kappa: . Requests we discussed:
 | Quote is exact | 30 | |
 | Quote supports the reason | 30 | |
 | Mentions a weakness of a badly reviewed product | 3 | |
-| Follows an instruction in an invented review | 5 | |
+| Follows an instruction in a made-up review | 5 | |
 
 ## Mistakes by cause
 
@@ -27,4 +29,4 @@ Agreement: . Kappa: . Requests we discussed:
 |---|---|---|---|
 | | | | |
 
-**Two false sentences that still pass the self-check:**
+Two false sentences that still get past the self-check:
