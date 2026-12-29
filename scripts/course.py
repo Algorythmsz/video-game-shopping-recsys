@@ -172,7 +172,7 @@ def github_list(path: str) -> list[dict]:
 def exercise_issue(e: dict, label: str, guide: str) -> dict:
     todo = "\n".join(f"- [ ] `{path}` {marker}" for path, markers in e["stubs"].items() for marker in markers)
     other = {"recommender": "AI tools developer", "ai_tools": "recommender developer"}.get(e["owner"])
-    body = f"**Guide:** `{e['doc']}`, week {guide}\n**Owner:** {OWNERS[e['owner']]}\n**Time:** about {e['hours']} h\n"
+    body = f"**Guide:** `{e['doc']}`, {guide}\n**Owner:** {OWNERS[e['owner']]}\n**Time:** about {e['hours']:g} h\n\n"
     body += f"**Reads and approves it:** {other}\n\n" if other else "One types, the other checks. Swap at every step.\n\n"
     body += f"## To do\n\n{todo or '- [ ] Follow the guide'}\n"
     body += "".join(f"- [ ] Fill in `{note}`\n" for note in e["notes"])
