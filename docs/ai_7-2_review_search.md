@@ -20,7 +20,7 @@ Yes, it's retrieval followed by an LLM. In classic RAG every question triggers o
 | Vectors (we compare) | Finds other wordings | Weak on names, numbers and negation |
 | Both, fused (we compare) | Often steadier than either alone | A bad list drags down a good one |
 | A reranking model on the top 20 | Usually more precise | One more model to run |
-| Elasticsearch or a vector database | Many users, many updates | A server to look after. We only ever search one product's reviews at a time |
+| Elasticsearch or a vector database | Many users, many updates | A server to look after. We only ever search the reviews of a few products at a time. In week 6 the recommender side tries [pgvector](3-7_postgres.md) on the same vectors |
 
 We write BM25 ourselves because it's about ten lines and we want to be able to explain each part of it. In a company you'd take a library.
 

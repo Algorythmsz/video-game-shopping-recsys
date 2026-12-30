@@ -19,7 +19,7 @@ python scripts/export_recommendations.py two_tower_text
 
 Before you deploy, compare the top 10 of five users, old and new. Would you be happy if you were them? Then build the image as a new version, deploy it and run the smoke test, as in [1-5](1-5_cloud_run.md). Whoever didn't type last time types now. Open `/health` afterwards, it says which model is running, and write down the old revision in case you need to go back.
 
-After week 6 you can do the same with `ranker`.
+After week 6 you can do the same with `ranker`. In [3-7](3-7_postgres.md) you switch models in a database instead, without a new image.
 
 ## Interview questions
 

@@ -37,6 +37,7 @@ Start with [working together](working_together.md).
 | 5 | [7-2: Searching reviews](ai_7-2_review_search.md) | AI | 4 h |
 | 6 | [3-2: From 100 to 20](3-2_ranking.md) | Recommender | 4 h |
 | 6 | [7-10: Reordering 1, closeness to the taste](ai_7-10_reorder_embedding.md) | Recommender | 1 h |
+| 6 | [3-7: The lists in PostgreSQL](3-7_postgres.md) | Recommender | 4 h |
 | 6 | [7-3: Reading and checking the reviews](ai_7-3_taste_text.md) | AI | 2 h |
 | 6 | [7-4: One LLM call per customer](ai_7-3_taste_text.md) | AI | 2.5 h |
 | 6 | [7-11: Reordering 2, one LLM call](ai_7-11_reorder_one_call.md) | AI | 2.5 h |

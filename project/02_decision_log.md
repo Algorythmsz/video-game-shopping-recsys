@@ -17,6 +17,7 @@ The rows that say "Proposed" come from the guides. We talk about each one before
 | D-009 | 6 | A taste goes into the text only with a review behind it | Everything the LLM infers | Every claim can be checked | | | Proposed |
 | D-010 | 7 | AI reordering is worth it if [[number, fixed before the results]] | | | Never, for this comparison | | Open |
 | D-011 | 7 | Code checks price and console, not the LLM | Let the LLM judge | The limit has to hold every time | | | Proposed |
+| D-012 | 6 | PostgreSQL with pgvector on our computers, the public service keeps its file | A database in the cloud, a separate vector database, no database at all | We learn to switch models without a deployment, and it costs nothing | The lists have to change without a deployment | | Proposed |
 
 ## Two we'd like to be asked about
 

@@ -1,6 +1,6 @@
 # Tests
 
-Every exercise with code has tests. They use small made-up data, and in many of them the expected result was worked out by hand, so they're also good examples to read. You don't need a download, a key or a cloud account.
+Every exercise with code has tests. They use small made-up data, and in many of them the expected result was worked out by hand, so they're also good examples to read. You don't need a download, a key or a cloud account. Only the tests of 3-7 need something running, a local PostgreSQL in Docker.
 
 ```bash
 python scripts/course.py check 3      # the tests of week 3
@@ -32,6 +32,7 @@ Please don't change a test to make it pass. If you think a test is wrong, let's 
 | [`ai/test_7_2_review_search.py`](ai/test_7_2_review_search.py) | 7-2: Searching reviews | AI tools | 5 |
 | [`test_ranker.py`](test_ranker.py) | 3-2: From 100 to 20 | Recommender | 6 |
 | [`ai/test_7_10_reorder_embedding.py`](ai/test_7_10_reorder_embedding.py) | 7-10: Reordering 1, closeness to the taste | Recommender | 6 |
+| [`test_database.py`](test_database.py) | 3-7: The lists in PostgreSQL | Recommender | 6 |
 | [`ai/test_7_3_taste.py`](ai/test_7_3_taste.py) | 7-3: Taste text, reading and checking the reviews | AI tools | 6 |
 | [`ai/test_7_4_taste_run.py`](ai/test_7_4_taste_run.py) | 7-4: Taste text, one LLM call per customer | AI tools | 6 |
 | [`ai/test_7_11_reorder_llm.py`](ai/test_7_11_reorder_llm.py) | 7-11: Reordering 2, one LLM call | AI tools | 6 |

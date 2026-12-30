@@ -14,7 +14,7 @@ IDs are strings. Times are whole milliseconds in UTC. "Before" always means stri
 | `artifacts/candidates_top20.parquet` | recommender, 3-2 | reordering, comparison |
 | `artifacts/valid/` | recommender, 3-2 | the same two files for tuning prompts and settings |
 | `artifacts/tastes.jsonl` | AI tools, 7-4 | reordering, assistant |
-| `artifacts/recommendations.jsonl` | `scripts/export_recommendations.py` | the API |
+| `artifacts/recommendations.jsonl` | `scripts/export_recommendations.py` | the API, PostgreSQL in 3-7 |
 | `results/reordering/<period>/<method>.jsonl` | together, 7-5 | the comparison table |
 
 ## Tables
@@ -32,6 +32,8 @@ IDs are strings. Times are whole milliseconds in UTC. "Before" always means stri
 **tastes**, one JSON object per line: `user_id`, `history_end_ms`, `status` (`ok`, `too_few_reviews` or `failed`), `tastes` (a list of `text`, `polarity`, `review_id`, `quote`), `summary`, `model`, `prompt_version`.
 
 **orders**, one JSON object per user, method and run: `user_id`, `method` (`ranking`, `embedding`, `one_call` or `agent`), `shuffle_seed`, `product_ids` (the same 20 in a new order), `reasons`, `fallback`, `seconds`, `calls`, `input_tokens`, `output_tokens`, `usd`.
+
+The PostgreSQL tables from 3-7 are copies for one exercise. No other part reads them, and their columns are in [`schema.sql`](../src/gamerec/schema.sql).
 
 ## Keeping the comparison fair
 
