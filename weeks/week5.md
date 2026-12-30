@@ -19,7 +19,7 @@ Which experiments do we run? Three at most, and we pick them before seeing the f
 ## What we build
 
 ```bash
-pip install -r requirements-models.txt -c constraints.txt
+uv pip install -r requirements-models.txt -c constraints.txt
 ```
 
 | | Exercise | File | Time |

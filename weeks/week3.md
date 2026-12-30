@@ -21,7 +21,7 @@ What does somebody see who has never rated anything? What exactly goes into the 
 There are new packages this week:
 
 ```bash
-pip install -r requirements-api.txt -r requirements-ai.txt -c constraints.txt
+uv pip install -r requirements-api.txt -r requirements-ai.txt -c constraints.txt
 ```
 
 | | Exercise | File | Time |

@@ -1,5 +1,5 @@
 # Versions that work together on Python 3.12 and 3.13. Checked on 2026-12-29.
-# Use it with: pip install -r requirements.txt -c constraints.txt
+# Use it with: uv pip install -r requirements.txt -c constraints.txt
 annotated-doc==0.0.7
 annotated-types==0.9.0
 anthropic==2.25.0

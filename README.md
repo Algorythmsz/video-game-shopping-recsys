@@ -40,14 +40,14 @@ The part we care about most comes in week 7. We take the same 20 products and or
 
 ## Try it
 
-You need Git and Python 3.13. Docker comes in week 4 and an LLM API key in week 6. You don't have to download anything to look around, there's a script that makes up a small shop.
+You need Git and [uv](https://docs.astral.sh/uv/getting-started/installation/), which sets up Python 3.13 for you. Docker comes in week 4 and an LLM API key in week 6. You don't have to download anything to look around, there's a script that makes up a small shop.
 
 ```bash
 git clone https://github.com/Algorythmsz/video-game-shopping-recsys.git
 cd video-game-shopping-recsys
-python3 -m venv .venv
+uv venv --python 3.13
 source .venv/bin/activate
-pip install -r requirements.txt -c constraints.txt
+uv pip install -r requirements.txt -c constraints.txt
 
 python scripts/make_sample_data.py     # small made-up shop, no download needed
 python scripts/course.py               # which exercises are done

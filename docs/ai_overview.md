@@ -64,7 +64,7 @@ It's quite possible that we find no difference. Many customers have few reviews,
 ## Key and cost
 
 ```bash
-pip install -r requirements-ai.txt
+uv pip install -r requirements-ai.txt -c constraints.txt
 export ANTHROPIC_API_KEY=...        # never commit it
 export GAMEREC_LLM=claude-haiku-5-5 # the default
 ```

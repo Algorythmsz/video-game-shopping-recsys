@@ -25,15 +25,24 @@ When we build something together, one types and the other reads along and thinks
 
 ## Setup
 
-You need [Git](https://git-scm.com/downloads) and [Python 3.13](https://www.python.org/downloads/).
+You need [Git](https://git-scm.com/downloads) and [uv](https://docs.astral.sh/uv/getting-started/installation/). uv installs packages and creates virtual environments, and it downloads Python 3.13 if you don't have it.
 
 ```bash
 git clone https://github.com/Algorythmsz/video-game-shopping-recsys.git
 cd video-game-shopping-recsys
-python3 -m venv .venv
+uv venv --python 3.13
 source .venv/bin/activate
-pip install -r requirements.txt -c constraints.txt
+uv pip install -r requirements.txt -c constraints.txt
+python --version                       # should say 3.13
 ```
+
+`uv venv` creates a virtual environment in the folder `.venv`. That's a separate place for the packages of this project, so they don't get mixed up with other projects. Each of us creates our own. The folder stays out of Git, and what we share are the `requirements` files and `constraints.txt`, which fixes the versions.
+
+- Run `source .venv/bin/activate` in every new terminal. `deactivate` leaves the environment again.
+- Install with `uv pip install`. Plain `pip` isn't in an environment made by uv, so it may be missing or install somewhere else.
+- In VS Code, choose `.venv` under **Python: Select Interpreter**.
+- If the environment has the wrong Python version or is broken, `uv venv --python 3.13 --clear` replaces it with an empty one. Activate it and install the packages again.
+- If you need a new package, add it to the right `requirements` file in a pull request, so the other one gets it too.
 
 Add `-r requirements-api.txt` in week 3, `-r requirements-models.txt` in week 5, and `-r requirements-ai.txt` when one of the AI guides asks for it. The commands are for macOS and Linux. On Windows, use [WSL](https://learn.microsoft.com/windows/wsl/install).
 

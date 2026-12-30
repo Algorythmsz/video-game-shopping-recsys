@@ -1,7 +1,7 @@
 """The only file that calls the Claude API. (given)
 
 The tests never call it, their fake LLMs have the same two methods, `ask` and `respond`. For real calls you need
-`pip install -r requirements-ai.txt` and a key in the environment variable ANTHROPIC_API_KEY.
+`uv pip install -r requirements-ai.txt -c constraints.txt` and a key in the environment variable ANTHROPIC_API_KEY.
 We checked the API format and the prices on 2026-12-29 (platform.claude.com/docs). Look at the prices again before a big run.
 """
 
