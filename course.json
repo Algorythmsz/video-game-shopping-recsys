@@ -567,7 +567,7 @@
    "title": "From what people bought to why they liked it",
    "goal": "Every test user has 20 good candidates and, if they wrote enough reviews, a short text about what they like and why.",
    "hours": {
-    "recommender": 9.5,
+    "recommender": 13.5,
     "ai_tools": 11.5
    },
    "question": "What may go into a taste text?",
@@ -627,6 +627,32 @@
      "given": false,
      "requirements": [
       "requirements-ai.txt"
+     ]
+    },
+    {
+     "id": "3-7",
+     "title": "The lists in PostgreSQL",
+     "hours": 4,
+     "owner": "recommender",
+     "doc": "docs/3-7_postgres.md",
+     "stubs": {
+      "src/gamerec/database.py": [
+       "TODO 3-7.1",
+       "TODO 3-7.2",
+       "TODO 3-7.3",
+       "TODO 3-7.4"
+      ]
+     },
+     "tests": [
+      "tests/test_database.py"
+     ],
+     "notes": [
+      "notes/06_database.md"
+     ],
+     "needs": [],
+     "given": false,
+     "requirements": [
+      "requirements-db.txt"
      ]
     },
     {
@@ -726,14 +752,16 @@
     ],
     "ai_tools": [
      "Which three features does the ranking model use most? Does that make sense for a game shop?",
-     "Run reordering 1 for five users. Would you agree with the new order?"
+     "Run reordering 1 for five users. Would you agree with the new order?",
+     "Switch the database to another run and back. Does the lookup return the right list each time?"
     ]
    },
    "done_when": [
     "A table shows whether the ranking model beats the order it started from",
     "Every line of a taste text has a review behind it",
     "A product the LLM made up never gets into the list",
-    "The A/B test page is written"
+    "The A/B test page is written",
+    "PostgreSQL and the file return the same lists, and `notes/06_database.md` says which one we'd use"
    ]
   },
   {

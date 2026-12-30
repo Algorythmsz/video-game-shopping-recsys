@@ -52,6 +52,7 @@ flowchart LR
 |---|---|---|---|
 | [`make_sample_recommendations.py`](make_sample_recommendations.py) | Makes up a small recommendation file | – | `artifacts/recommendations.jsonl` |
 | [`export_recommendations.py`](export_recommendations.py) | Turns a saved list into the file the API reads | Candidates | `artifacts/recommendations.jsonl` |
+| [`use_database.py`](use_database.py) | Loads lists and review vectors into PostgreSQL, switches between models, compares it with the files | `artifacts/recommendations.jsonl`, review vectors | PostgreSQL |
 | [`kind_deploy.sh`](kind_deploy.sh) | Runs the API on a local Kubernetes cluster | The image | A cluster |
 | [`time_requests.py`](time_requests.py) | Measures how fast the API answers | URL | Times |
 | [`watch_requests.py`](watch_requests.py) | Keeps sending requests and reports failures | URL | Failures |

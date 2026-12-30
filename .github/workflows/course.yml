@@ -24,4 +24,6 @@ jobs:
       - run: python scripts/course.py validate
       # Only install what the finished exercises need. The extra index has a smaller PyTorch without GPU support.
       - run: pip install $(python scripts/course.py requirements) -c constraints.txt --extra-index-url https://download.pytorch.org/whl/cpu
+      # The tests of 3-7 need a database. Start it once that exercise is filled in.
+      - run: if python scripts/course.py requirements | grep -q requirements-db; then docker compose -f deploy/postgres/compose.yaml up -d --wait; fi
       - run: python scripts/course.py ci

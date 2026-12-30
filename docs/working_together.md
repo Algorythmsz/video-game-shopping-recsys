@@ -4,7 +4,7 @@ There are two of us and we both write code. Each of us owns one area from start 
 
 | | Recommender | AI tools |
 |---|---|---|
-| Owns | Split by time, popularity, ALS, Two-Tower, ranking model, recommendation API, reordering 1, self-check | Data analysis, metrics, text and picture vectors, taste text, review search, product tools, filters, reordering 2, the 30 requests |
+| Owns | Split by time, popularity, ALS, Two-Tower, ranking model, recommendation API, PostgreSQL, reordering 1, self-check | Data analysis, metrics, text and picture vectors, taste text, review search, product tools, filters, reordering 2, the 30 requests |
 | Hands over | 20 candidates per user | Score tables, vectors, taste texts, search results |
 
 Some things we do together: the study in week 1, all of week 4, the agent and the comparison in week 7, and the assistant, report and demo in week 8.
@@ -44,7 +44,7 @@ python --version                       # should say 3.13
 - If the environment has the wrong Python version or is broken, `uv venv --python 3.13 --clear` replaces it with an empty one. Activate it and install the packages again.
 - If you need a new package, add it to the right `requirements` file in a pull request, so the other one gets it too.
 
-Add `-r requirements-api.txt` in week 3, `-r requirements-models.txt` in week 5, and `-r requirements-ai.txt` when one of the AI guides asks for it. The commands are for macOS and Linux. On Windows, use [WSL](https://learn.microsoft.com/windows/wsl/install).
+Add `-r requirements-api.txt` in week 3, `-r requirements-models.txt` in week 5, `-r requirements-db.txt` in week 6, and `-r requirements-ai.txt` when one of the AI guides asks for it. The commands are for macOS and Linux. On Windows, use [WSL](https://learn.microsoft.com/windows/wsl/install).
 
 ## Trying out a pull request
 

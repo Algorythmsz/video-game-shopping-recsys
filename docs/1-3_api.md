@@ -27,7 +27,7 @@ There's only the number, the name and the score in it because this URL is public
 |---|---|---|
 | Read a finished file at startup (we do this) | Answers in about a millisecond, very little can break | Doesn't know what you bought a minute ago |
 | Run the model on every request | Always fresh | Needs the model, its data and a time limit |
-| Read from a database | Lists change without a new deployment | One more service to pay for and watch |
+| Read from a database (we try it in [3-7](3-7_postgres.md)) | Lists change without a new deployment | One more service to pay for and watch |
 
 ## Writing it
 

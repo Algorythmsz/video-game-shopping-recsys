@@ -79,7 +79,7 @@ We put the first simple version online in week 4, before the model is any good. 
 | [3](weeks/week3.md) | ALS, API | Text embeddings, product tools | |
 | [4](weeks/week4.md) | | | Docker, Cloud Run, Kubernetes on a laptop |
 | [5](weeks/week5.md) | Two-Tower, update the service | Image embeddings, review search | |
-| [6](weeks/week6.md) | Ranking model, reordering 1 | Taste text, reordering 2 | A/B test design |
+| [6](weeks/week6.md) | Ranking model, reordering 1, lists in PostgreSQL | Taste text, reordering 2 | A/B test design |
 | [7](weeks/week7.md) | Fairness check | Price and console filters | Reordering agent, four-way comparison |
 | [8](weeks/week8.md) | Self-check of answers | 30 test requests | Assistant, report, demo |
 
@@ -100,11 +100,11 @@ We put the first simple version online in week 4, before the model is any good. 
 | `evals/ai/` | Test requests for the assistant |
 | [`notes/`](notes/README.md) | Results and the final report |
 | [`project/`](project/README.md) | Goals, decision log, costs, A/B test design |
-| [`deploy/`](deploy/README.md) | Dockerfile and Kubernetes files |
+| [`deploy/`](deploy/README.md) | Dockerfile, Kubernetes files and a local PostgreSQL |
 | [`AGENTS.md`](AGENTS.md) | Instructions for a coding agent that helps you through the course |
 | `course.json` | Exercises, owners and weeks. `scripts/course.py` reads it |
 
-There are four requirements files so the Docker image stays small: `requirements.txt` for the basics and the tests, `-api` for the web service, `-models` for training and `-ai` for the AI part. `constraints.txt` pins the versions.
+There are five requirements files so the Docker image stays small: `requirements.txt` for the basics and the tests, `-api` for the web service, `-models` for training, `-db` for PostgreSQL and `-ai` for the AI part. `constraints.txt` pins the versions.
 
 ## The data
 

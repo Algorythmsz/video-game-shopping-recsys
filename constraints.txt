@@ -55,8 +55,11 @@ nvidia-nvtx==13.2.86 ; (platform_machine == 'aarch64' and sys_platform == 'linux
 opentelemetry-api==1.46.2
 packaging==26.4
 pandas==2.3.3
+pgvector==0.5.1
 pillow==13.0.0
 pluggy==1.7.0
+psycopg==3.3.11
+psycopg-binary==3.3.11 ; implementation_name != 'pypy'
 pyarrow==26.0.1
 pydantic==2.14.4
 pydantic-core==2.50.5
