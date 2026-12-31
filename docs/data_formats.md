@@ -35,4 +35,4 @@ The PostgreSQL tables in [exercise 3-7](3-7_postgres.md) mirror these artifacts 
 
 1. **Shared history cutoff**: Both the recommender and taste-text generation stop at `history_end_ms` (the start of the evaluation period), ensuring neither side has access to newer interactions.
 2. **Review visibility gating**: During evaluation, the agent can only read reviews posted strictly before `target_time_ms`, and never the target user's own review of the held-out item.
-3. **Validation/test separation**: All prompt and hyperparameter tuning happens on `artifacts/valid/`. The test split is evaluated once, and neither split overlaps with users used to train the ranking model.
+3. **Validation/test separation**: All prompt and hyperparameter tuning happens on `artifacts/valid/`, which contains only users not used to train the ranking model. The test split is evaluated once. It is separated by time, not by user, so some test users may also have been used to train the ranking model.
