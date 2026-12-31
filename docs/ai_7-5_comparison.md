@@ -2,34 +2,34 @@
 
 *Week 7, together, about 2 hours. Code: `same_top5` and `comparison_table` in [`compare.py`](../src/gamerec/ai/compare.py). Tests: `python scripts/course.py check 7-5`. You need the NDCG from 0-3, plus 7-2 and 7-6.*
 
-This is what the whole project has been leading up to, so please read the page to the end before you run anything. The AI side runs the comparison and the recommender side checks that it's fair.
+This is what the whole project has been leading up to, so read this entire page before running anything. The AI side runs the comparison, and the recommender side audits it for fairness.
 
 ## How it works
 
-For every customer we hide the latest product they liked and look at where each version puts it. `pick_users` from week 6 already dropped the customers who can't show a difference, meaning the hidden product isn't among the 20 or they have fewer than 3 usable reviews.
+For each customer, we hide the latest product they liked and check where each method ranks it. `pick_users` from week 6 already filtered out customers who can't show a difference—either because the hidden product isn't in the 20 candidates or because they have fewer than 3 usable reviews.
 
-That changes how we have to report the result. Say we have 1,000 test customers, the product is among the 20 for 200 of them, and 120 of those have enough reviews. Then `share_reached` is 0.12. If the agent gains 0.05 on those 120, the gain over everybody is 0.05 * 0.12 = 0.006. We report both. The first number says how good the idea is, and the second is what the shop would notice.
+That affects how we report the results. Suppose we have 1,000 test customers: the hidden product is in the top 20 for 200 of them, and 120 of those have enough reviews. Then `share_reached` is 0.12. If the agent gains 0.05 on those 120 customers, the gain across the whole user base is 0.05 * 0.12 = 0.006. We report both numbers—the first shows how well the idea works when it applies, and the second shows what the store would actually feel.
 
-Customers differ from each other much more than the versions do. So we take the difference per customer and average that (`paired_bootstrap`), and the interval tells us how far that average could move with other customers. With 300 customers we'd guess about plus or minus 0.04. If the interval contains 0 we haven't shown a difference, but we haven't shown that there's none, either.
+Customers vary much more from each other than the methods do. So we compute the per-customer difference and average it (`paired_bootstrap`); the confidence interval shows how much that average could shift on a different sample of customers. With 300 customers, expect roughly plus or minus 0.04. If the interval includes 0, we haven't proven a difference—though we haven't proven there is none, either.
 
-LLMs also have two habits we need to check. They like whatever is listed first, so we run everything again with `--shuffle 1`, and `same_top5` tells us how much of the top 5 stays the same. And they like famous products. You'll see that in `popularity_lift` when it's higher than the ranking's, and by comparing `ndcg_popular` with `ndcg_rare`.
+LLMs also have two biases we need to measure. First, they favor items listed near the top, so we rerun with `--shuffle 1` and check `same_top5` to see how much of the top 5 holds steady. Second, they favor popular products—you'll spot that if `popularity_lift` exceeds the base ranking's, and by comparing `ndcg_popular` against `ndcg_rare`.
 
 ## What we decided
 
 | Question | Options | Ours, and why |
 |---|---|---|
-| Hidden product | The latest liked one in the period, a random one, all | The latest. It's closest to "what will they like next", and one per person means everybody counts the same |
-| Score | Recall@10, NDCG@10, average rank | NDCG@10. All versions reorder the same 20, so the position is what matters |
-| How many customers | 50, 300, all | 50 to find bugs, 300 for the result. You can add more if the interval is too wide, but settle on a number before you look |
-| Compared with | Only the ranking, or also the step above | Both. The agent has to beat the single call too |
+| Hidden product | Latest liked item in the period, a random one, or all | The latest. It's closest to "what will they like next?" and one per person gives everyone equal weight |
+| Metric | Recall@10, NDCG@10, or average rank | NDCG@10. Every method reorders the same 20 items, so rank position is what matters |
+| Sample size | 50, 300, or all customers | 50 for debugging, 300 for the final run. You can add more if the interval is too wide, but pick the number before looking at the results |
+| Baseline | Only the base ranking, or also the previous step | Both. The agent has to beat the single-call baseline too |
 
 ## What to do
 
 The code takes a bit over an hour.
 
-Before the test run, write into `notes/ai/comparison.md` how big a gain has to be to be worth it, and the longest wait and highest cost we'd accept. The report in 7-9 uses those limits.
+Before running on the test set, record your decision thresholds in `notes/ai/comparison.md`: the minimum gain needed to make it worthwhile, plus the maximum latency and cost we'll accept. The report in 7-9 uses those limits.
 
-Finish all your choices on `--period valid`. Then run the test, once:
+Finalize all your choices on `--period valid`. Then run the test evaluation once:
 
 ```bash
 python scripts/ai_embed.py reviews --period test
@@ -42,9 +42,9 @@ python scripts/ai_compare.py run --period test --users 300 --method agent --shuf
 python scripts/ai_compare.py table --period test
 ```
 
-If a run stops, start it again and it continues where it ended. If you really want to repeat one, delete its file in `results/reordering/`.
+If a run gets interrupted, restart it and it will resume where it left off. If you intentionally want to redo a run, delete its file in `results/reordering/`.
 
-If you have an hour left, give the LLM the recent reviews directly and leave out the taste text. If the result is the same, we never needed the summary.
+If you have an extra hour, try passing the recent reviews directly to the LLM without the taste text. If the score is the same, we never needed the summary step.
 
 ## Before you believe the table
 
@@ -53,20 +53,20 @@ The recommender side goes through these:
 - [ ] Ranking model and taste text stop at the same `history_end_ms`
 - [ ] Every method has the same number of customers (`n`)
 - [ ] No prompt was changed after the test run
-- [ ] For three customers you looked up by hand that the agent saw no review from after the hidden one
+- [ ] Manually verified for three customers that the agent saw no reviews written after the hidden product
 
-Look at `fallback_rate` as well. If it's high, you mostly compared the ranking with itself.
+Check `fallback_rate` too. If it's high, you mostly compared the base ranking against itself.
 
-And there are things this can't tell us. The customer may have loved another one of the 20, so the absolute numbers are too low for all versions. Old reviews also can't show how people would react to actually seeing the new order. For that you'd need an A/B test.
+Keep in mind what offline testing can't tell us. A customer might also have loved another item among the 20, so absolute scores are understated for every method. Historical reviews also can't show how users would react to seeing the new ordering live—for that, you need an A/B test.
 
 ## If you're stuck
 
-1. For `same_top5`, build a dictionary of the shuffled run first and leave the fallbacks out while you do it.
-2. The rows of two methods can come in a different order. Build `{user_id: score}` first, then one array in the same user order.
+1. For `same_top5`, build a dictionary from the shuffled run first, skipping fallbacks as you go.
+2. Rows from two methods can arrive in different orders. Build `{user_id: score}` maps first, then align both into arrays using the same user order.
 3. Update `previous` at the end of the loop.
 
 ## Interview questions
 
 - Was looking up reviews worth it compared with a single call?
-- Why do you report the result for some of the users and for all of them?
-- Your interval is -0.01 to 0.05. What do you tell the product manager?
+- Why report metrics both for the reached subset and for all users?
+- Your confidence interval is -0.01 to 0.05. What do you tell the product manager?

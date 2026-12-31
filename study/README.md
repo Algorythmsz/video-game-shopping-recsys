@@ -1,10 +1,10 @@
-# Study first
+# System Design Study Guide
 
-Before we write any code, we both go through the whole thing once: how a recommender gets built, from "do we even need one" to "is it still working". There are 12 steps. In each one we look at what you need, which options there are, what they cost you, how a business would look at it and how you'd test it, and then we make one decision together.
+Before writing production code, both engineers walk through the complete lifecycle of a recommendation system—from business justification to post-launch monitoring—structured into 12 steps. Each step examines prerequisites, architectural options, engineering trade-offs, business framing, and evaluation strategy, concluding with a concrete design decision.
 
-We won't go through the math here, and you don't have to read papers in full. You learn each algorithm by building it later. If you want to know why we picked a particular tool, that's in [technology choices](../docs/technology_choices.md), and every week also has [something to discuss](../discussions/README.md).
+Mathematical derivations are deferred to the implementation guides. For tool selection rationale, see [Technology Choices](../docs/technology_choices.md); for weekly trade-off debates, see [Weekly Discussions](../discussions/README.md).
 
-## The whole map
+## End-to-End Architecture Map
 
 ```mermaid
 flowchart TB
@@ -20,70 +20,66 @@ flowchart TB
     s12 -.-> s9
 ```
 
-When people say "the recommender" they usually mean steps 5 to 7. But whether any of it is worth something gets decided in the steps around them.
+While "the recommender" typically refers to steps 5–7, whether the system creates real business value is largely determined by the surrounding steps.
 
-| File | Steps |
+| File | Coverage |
 |---|---|
-| [`part1_goal_and_metrics.md`](part1_goal_and_metrics.md) | 1 and 2: goal and metrics |
-| [`part2_data.md`](part2_data.md) | 3 and 4: data |
-| [`part3_candidates_and_ranking.md`](part3_candidates_and_ranking.md) | 5 and 6: candidates and ranking |
-| [`part4_final_list_and_cold_start.md`](part4_final_list_and_cold_start.md) | 7 and 8: final list and cold start |
-| [`part5_serving_and_testing.md`](part5_serving_and_testing.md) | 9 and 10: serving and testing |
-| [`part6_operations_and_ai.md`](part6_operations_and_ai.md) | 11 and 12: operations and AI |
+| [`part1_goal_and_metrics.md`](part1_goal_and_metrics.md) | Steps 1–2: Business goal and metrics |
+| [`part2_data.md`](part2_data.md) | Steps 3–4: Data collection, labels, and splitting |
+| [`part3_candidates_and_ranking.md`](part3_candidates_and_ranking.md) | Steps 5–6: Candidate generation and ranking |
+| [`part4_final_list_and_cold_start.md`](part4_final_list_and_cold_start.md) | Steps 7–8: Post-processing, diversity, and cold start |
+| [`part5_serving_and_testing.md`](part5_serving_and_testing.md) | Steps 9–10: Serving architecture and online A/B testing |
+| [`part6_operations_and_ai.md`](part6_operations_and_ai.md) | Steps 11–12: Monitoring, operations, and LLM/agent layers |
 
-## When to read what
+## Reading & Decision Schedule
 
-We read everything once in week 1 and come back to the matching steps in the week we build them.
+All 12 steps are read once in Week 1, then revisited alongside the corresponding implementation weeks.
 
-| Week | What it's about | Read again | Decide together | Extra source |
+| Week | Focus | Revisit | Joint Decisions | Reference Reading |
 | --- | --- | --- | --- | --- |
-| [1](../weeks/week1.md) | The whole pipeline, requirements, first look at the data | All 12 steps | What a good recommendation is, main metric, split dates, what may be public | None |
-| [2](../weeks/week2.md) | Splitting, metrics, bestseller baseline | [2](part1_goal_and_metrics.md), [3](part2_data.md), [4](part2_data.md) | What counts as "liked", and the dates that split the data | [Data leakage study](https://arxiv.org/abs/2010.11060v4) |
-| [3](../weeks/week3.md) | ALS, recommendation API, text embeddings, product tools | [5](part3_candidates_and_ranking.md), [8](part4_final_list_and_cold_start.md) | What a first-time customer sees, and the API format | [Two decades at Amazon](https://scispace.com/pdf/two-decades-of-recommender-systems-at-amazon-com-3q7ahl8aiw.pdf) |
-| [4](../weeks/week4.md) | Docker, public deployment, a first Kubernetes lab | [9](part5_serving_and_testing.md), [11](part6_operations_and_ai.md) | When to roll back, and what people see when it breaks | [Booking.com's lessons](https://blog.acolyer.org/2019/10/07/150-successful-machine-learning-models/) |
-| [5](../weeks/week5.md) | Two-Tower, image embeddings, review search | [4](part2_data.md), [5](part3_candidates_and_ranking.md), [8](part4_final_list_and_cold_start.md) | Which experiments to run, three at most | [YouTube's two-stage design](https://gwern.net/doc/ai/nn/retrieval/2016-covington.pdf) |
-| [6](../weeks/week6.md) | Ranking with LightGBM, lists in PostgreSQL, taste texts, first two ways to reorder | [6](part3_candidates_and_ranking.md), [7](part4_final_list_and_cold_start.md), [10](part5_serving_and_testing.md), [12](part6_operations_and_ai.md) | What may and may not go into a taste text | [An LLM re-ranker in production](https://arxiv.org/abs/2607.14835) |
-| [7](../weeks/week7.md) | The reordering agent and the four-way comparison | [10](part5_serving_and_testing.md), [12](part6_operations_and_ai.md) | What would count as worth it, before we see results, and how much to hand to the agent | [An agent with keyword search only](https://arxiv.org/abs/2602.23368) |
-| [8](../weeks/week8.md) | Shopping assistant, tests, report and demo | [1](part1_goal_and_metrics.md), [2](part1_goal_and_metrics.md), [12](part6_operations_and_ai.md) | Adopt, adopt with conditions, or hold | [Offline and online results compared](https://arxiv.org/pdf/1908.08328) |
+| [1](../weeks/week1.md) | Full pipeline, requirements, initial data audit | All 12 steps | Success definition, primary metric, split dates, public data scope | — |
+| [2](../weeks/week2.md) | Chronological split, metrics, popularity baseline | [2](part1_goal_and_metrics.md), [3](part2_data.md), [4](part2_data.md) | Positive-label threshold and train/val/test split dates | [Data leakage study](https://arxiv.org/abs/2010.11060v4) |
+| [3](../weeks/week3.md) | ALS, API, text embeddings, product tools | [5](part3_candidates_and_ranking.md), [8](part4_final_list_and_cold_start.md) | Cold-start visitor experience and API contract | [Two decades at Amazon](https://scispace.com/pdf/two-decades-of-recommender-systems-at-amazon-com-3q7ahl8aiw.pdf) |
+| [4](../weeks/week4.md) | Docker, Docker Compose deployment | [9](part5_serving_and_testing.md), [11](part6_operations_and_ai.md) | Rollback triggers and outage fallback behavior | [Booking.com's lessons](https://blog.acolyer.org/2019/10/07/150-successful-machine-learning-models/) |
+| [5](../weeks/week5.md) | Two-Tower, image embeddings, review search | [4](part2_data.md), [5](part3_candidates_and_ranking.md), [8](part4_final_list_and_cold_start.md) | Experiment plan (capped at three runs) | [YouTube's two-stage design](https://gwern.net/doc/ai/nn/retrieval/2016-covington.pdf) |
+| [6](../weeks/week6.md) | LightGBM ranker, PostgreSQL, taste texts, Reordering 1 & 2 | [6](part3_candidates_and_ranking.md), [7](part4_final_list_and_cold_start.md), [10](part5_serving_and_testing.md), [12](part6_operations_and_ai.md) | Grounding rules for taste texts | [An LLM re-ranker in production](https://arxiv.org/abs/2607.14835) |
+| [7](../weeks/week7.md) | Reordering agent and four-way comparison | [10](part5_serving_and_testing.md), [12](part6_operations_and_ai.md) | Pre-registered adoption thresholds and agent autonomy limits | [An agent with keyword search only](https://arxiv.org/abs/2602.23368) |
+| [8](../weeks/week8.md) | Shopping assistant, evaluation suite, report, demo | [1](part1_goal_and_metrics.md), [2](part1_goal_and_metrics.md), [12](part6_operations_and_ai.md) | Final verdict: adopt, adopt with conditions, or hold | [Offline and online results compared](https://arxiv.org/pdf/1908.08328) |
 
-Week 1 takes each of us about 12 hours: 4 to read, 3 to write down our own answer to every decision, two meetings of an hour, one hour to write the [goals](../project/01_goals.md) and the first three rows of the [decision log](../project/02_decision_log.md) together, and 2 for our own task. For the recommender side that's a first look at the data files, for the AI side a draft of the requirements. After that it's about 2 hours a week, 26 in total.
+Week 1 allocates ~12 hours per engineer (4 h reading, 3 h written decision notes, two 1-hour syncs covering steps 1–4 and 5–12, 1 h drafting [goals](../project/01_goals.md) and decisions D-001–D-003 in the [decision log](../project/02_decision_log.md), and 2 h individual work). Weeks 2–8 allocate ~2 hours per week (~26 hours total).
 
-The first meeting covers steps 1 to 4 and the second one steps 5 to 12. Whoever is going to build a step explains it in plain words, and the other one tries to find holes.
+## Readiness Checklist
 
-Write your own answer to each decision before you open ours. Short and rough is fine. If you can't settle something, put it in the decision log and come back to it in the week where we build that step.
+Proceed to implementation once both engineers can complete these without notes:
 
-## When we can start coding
+- [ ] State the business objective, primary metric, and two guardrail metrics.
+- [ ] Diagram the funnel from full catalog to top-10 displayed items with stage-by-stage counts.
+- [ ] Explain chronological splitting and give a concrete example of temporal data leakage.
+- [ ] Explain why offline metric improvements frequently fail to translate into online business lift.
+- [ ] Define fallback behavior for both brand-new users and service/model outages.
+- [ ] Outline a safe model rollout plan and explicit rollback triggers.
+- [ ] Finalize `project/01_goals.md` and decision log entries D-001 through D-003.
 
-When both of us can do these without notes. Then stop studying, even if it feels early.
+## Domain Trade-Off Matrix
 
-- [ ] State the goal, one main metric and two guardrails.
-- [ ] Draw the path from all products to the ten on screen, with a rough count at each stage.
-- [ ] Explain why data is split by time, and give one example of leakage.
-- [ ] Explain why a better offline score may not help the business.
-- [ ] Say what a brand-new user sees, and what everyone sees when the model is down.
-- [ ] Say how a new model is launched, and what would stop the launch.
-- [ ] Agree on the goal page and the first three decisions in the log: the main metric, the split dates and what may be public.
+Recommendation design depends heavily on product domain; an effective strategy in one column can be unacceptable in another.
 
-## The same steps in four businesses
-
-What's hard depends a lot on what you're recommending. It's worth asking which of these columns you're in at every step, because a model that's fine in one can be unacceptable in another.
-
-|  | Short video | E-commerce | Film and music streaming | Finance |
+| Dimension | Short Video | E-Commerce | Media Streaming | Finance |
 | --- | --- | --- | --- | --- |
-| Usual goal | People come back, ads get seen | Purchases that are not returned | Subscribers stay | Customers get a suitable product |
-| Strongest signal | Watch time, skips, replays | Purchase, basket, return | Finished titles, repeat listening | Holdings and applications, both rare |
-| Item lifetime | Hours to days | Months, limited by stock | Years | Years, with changing terms |
-| Cost of a bad suggestion | A swipe | A return, lost trust | A wasted evening | Financial harm to the customer |
-| The hard part | Freshness and speed | Stock, price, margin | Long-term satisfaction | Suitability and explanation |
+| Primary goal | Return visits, ad impressions | Non-returned purchases | Subscriber retention | Suitable financial products |
+| Strongest signal | Watch time, skips, replays | Purchases, add-to-cart, returns | Completions, repeat plays | Holdings, applications (sparse) |
+| Item lifetime | Hours to days | Months (inventory-bound) | Years | Years (changing terms) |
+| Cost of a bad pick | One swipe | Return cost and lost trust | Wasted evening | Direct financial harm |
+| Core challenge | Freshness and latency | Inventory, price, margin | Long-term satisfaction | Suitability and explainability |
 
 ## The game shop
 
-All the decisions are about the same client, so the answers build on each other. We made up the shop and all its numbers.
+All study prompts reference a consistent synthetic store scenario so design decisions compound across steps:
 
-It's an online video game shop with 40,000 visitors a day, 2,000 of them new, and it earns about $8 on each order. It sells 26,000 products and gets about 150 new ones every week. Right now everyone sees the same page, the bestsellers of the last seven days.
+- **Scale**: 40,000 daily visitors (2,000 new), 26,000 video game products (~150 added weekly), ~$8 profit per order.
+- **Current baseline**: Global 7-day bestseller list shown to all visitors; 3% conversion rate, 8% return rate.
+- **Constraints**: Objective is increasing non-returned orders; team of two engineers for one quarter; 200 ms page-response latency budget.
 
-Out of 100 visitors, 3 buy something. Out of 100 orders, 8 get sent back. Management wants more sales that customers keep. The team is two engineers for one quarter, and the page has to answer within 200 ms.
+## Source Notes
 
-## About the sources
-
-When we quote a company there's a link. Most of these are the companies' own reports, so they show what worked there and may not carry over. The YouTube design is from 2016 and the Netflix figures are from 2015. Tables without a link are general engineering judgement.
+Company case studies link to primary publications and reflect each organization's specific context (note: YouTube's two-stage paper is from 2016; Netflix's figures are from 2015). Uncited comparison tables reflect general engineering judgment.

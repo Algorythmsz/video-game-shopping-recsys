@@ -1,78 +1,76 @@
-# The AI part
+# AI Track Overview
 
-The recommender knows what people bought, but it has no idea why they liked it. In this part we read the reasons out of the reviews, use them to reorder the 20 candidates, and then measure whether that was worth the money and the waiting.
+The traditional recommender predicts *what* a user is likely to buy, but not *why*. The AI track extracts explicit preferences from historical reviews, uses them to rerank the recommender's top 20 candidates, and measures whether the quality lift justifies the added latency and LLM cost.
 
-The recommender cuts 26,000 products down to 20. If a good product doesn't make it into the 20, nothing in this part can fix that. If it's in there but too far down, that's our job.
+Because the recommender narrows 26,000 products down to 20, the AI layer cannot recover an item that failed to make the top 20—its job is to surface the strongest matches to the top of that list.
 
-We keep saying "taste text". That's a short list of what a customer likes and dislikes, which an LLM writes once from their old reviews and we store. It isn't an agent. The only agents here are reordering 3 and the assistant, because there the LLM decides for itself what to look at next.
+Throughout the project, **taste text** refers to a structured, quote-backed summary of a user's likes and dislikes generated once offline by an LLM. Taste extraction is a single offline batch job, not an agent. The only agentic components are **Reordering 3** and the **shopping assistant**, where the LLM dynamically chooses which tools to invoke.
 
-## Four ways to order the 20
+## Four-Way Reranking Ablation
 
-| | What happens | LLM calls per customer |
+| Method | Mechanism | LLM Calls / User |
 |---|---|---|
-| Ranking | We keep the order of the ranking model | 0 |
-| Reordering 1 | Sort by how close the product vector is to the taste vectors | 0, the taste text already exists |
-| Reordering 2 | One LLM call reads the tastes and all 20 products | 1 |
-| Reordering 3 | An agent looks up reviews before it decides | about 2 to 6 |
+| Ranking | Baseline order from the LightGBM ranker | 0 |
+| Reordering 1 | Cosine similarity between product embeddings and taste embeddings | 0 (uses precomputed taste text) |
+| Reordering 2 | Single LLM call scoring all 20 candidates against the taste text | 1 |
+| Reordering 3 | Tool-calling agent that searches product reviews before deciding | ~2–6 |
 
-Every row costs more than the one above it, so that's what we compare it with. If the agent beats the ranking but a single call does just as well, we don't need the agent.
+Each tier adds latency and cost, so every method is benchmarked against the cheaper tiers above it. If a single LLM call matches the agent's accuracy, the extra complexity of an agent is not justified.
 
-## The exercises
+## Exercises
 
-| Week | Exercise | Who | Hours |
+| Week | Exercise | Track | Est. Time |
 |---|---|---|---|
-| 3 | [7-1 Text embeddings](ai_7-1_text_embeddings.md) | AI | 3 |
-| 3 | [7-6 Product tools](ai_7-6_product_tools.md) | AI | 4 |
-| 5 | [7-2 Review search](ai_7-2_review_search.md) | AI | 4 |
-| 6 | [7-3 and 7-4 Taste text](ai_7-3_taste_text.md) | AI | 4.5 |
-| 6 | [7-10 Reordering 1](ai_7-10_reorder_embedding.md) | Recommender | 1 |
-| 6 | [7-11 Reordering 2](ai_7-11_reorder_one_call.md) | AI | 2.5 |
-| 7 | [7-7 Reordering 3, the agent](ai_7-7_agent.md) | Together | 3.5 |
-| 7 | [7-5 Four-way comparison](ai_7-5_comparison.md) | Together | 2 |
-| 7 | [7-12 Price and console filters](ai_7-12_filters.md) | AI | 2 |
-| 8 | [S-1 Self-check](ai_s-1_self_check.md) | Recommender | 1.5 |
-| 8 | [7-13 Shopping assistant](ai_7-13_assistant.md) | Together | 3 |
-| 8 | [7-8 Mistake tests with 30 requests](ai_7-8_mistake_tests.md) | AI | 2 |
-| 8 | [7-9 Report](ai_7-9_report.md) | Together | 3 |
+| 3 | [7-1: Text embeddings](ai_7-1_text_embeddings.md) | AI tools | 3 h |
+| 3 | [7-6: Product lookup tools](ai_7-6_product_tools.md) | AI tools | 4 h |
+| 5 | [7-2: Review search](ai_7-2_review_search.md) | AI tools | 4 h |
+| 6 | [7-3 & 7-4: Taste text](ai_7-3_taste_text.md) | AI tools | 4.5 h |
+| 6 | [7-10: Reordering 1](ai_7-10_reorder_embedding.md) | Recommender | 1 h |
+| 6 | [7-11: Reordering 2](ai_7-11_reorder_one_call.md) | AI tools | 2.5 h |
+| 7 | [7-7: Reordering 3 (agent)](ai_7-7_agent.md) | Joint | 3.5 h |
+| 7 | [7-5: Four-way comparison](ai_7-5_comparison.md) | Joint | 2 h |
+| 7 | [7-12: Price & console filters](ai_7-12_filters.md) | AI tools | 2 h |
+| 8 | [S-1: Answer self-check](ai_s-1_self_check.md) | Recommender | 1.5 h |
+| 8 | [7-13: Shopping assistant](ai_7-13_assistant.md) | Joint | 3 h |
+| 8 | [7-8: 30-request evaluation](ai_7-8_mistake_tests.md) | AI tools | 2 h |
+| 8 | [7-9: Final report](ai_7-9_report.md) | Joint | 3 h |
 
-For the shared ones, one of us types, the other reads along, and we swap at every TODO.
+For joint exercises, pair-program and alternate roles at each `TODO`.
 
 ## If something isn't ready yet
 
-You never have to wait for the other side.
+Every script supports standalone development without waiting on upstream artifacts or live APIs:
 
-| You need | Use this for now |
+| Dependency | Fallback Mode |
 |---|---|
-| Products, reviews, the 20 candidates | Put `GAMEREC_HOME=sample` in front of any command. It's made-up data in the same format |
-| The embedding model | `python scripts/ai_embed.py products --hash` just counts words |
-| An LLM key, or you don't want to pay | `--fake` in the scripts. The tests never call an LLM anyway |
-| The taste text for 7-10 | The tests bring their own |
-| The deployed API for 7-13 | Leave out `--api` and the assistant reads the saved candidates |
+| Products, reviews, top-20 candidates | Prefix commands with `GAMEREC_HOME=sample` to use synthetic sample data |
+| Embedding model | Run `python scripts/ai_embed.py products --hash` for deterministic word-hash vectors |
+| LLM API key / budget | Pass `--fake` to CLI scripts (automated unit tests never call a live LLM) |
+| Taste texts for 7-10 | Provided directly by test fixtures |
+| Deployed API for 7-13 | Omit `--api` to read exported candidate files directly |
 
-Whatever numbers come out of `--hash`, `--fake` or the sample data, they only show that the code runs.
+Outputs produced with `--hash`, `--fake`, or `GAMEREC_HOME=sample` verify pipeline execution only and must not be logged as experimental findings.
 
-## Keeping it fair
+## Experimental Fairness
 
-It's surprisingly easy to make the AI look good by accident, so there are a few rules.
+- **Matched cutoffs**: Both the ranking model and taste-text extraction stop at `history_end_ms`.
+- **Leakage prevention**: `visible_reviews` (exercise 7-6) blocks reviews posted at or after `target_time_ms`. Post-hoc 2023 aggregates (`average_rating`, `rating_number`, `bought_together`, `helpful_vote`) are stripped so the LLM cannot infer future popularity.
+- **Single-shot test evaluation**: Tune prompts and settings on `--period valid` only; execute `--period test` once.
 
-The ranking model and the taste text both stop at `history_end_ms`, so both know the same things. The agent can't read reviews written at or after the moment the customer reviewed the hidden product (`visible_reviews` in 7-6 takes care of that). We also leave out `average_rating`, `rating_number`, `bought_together` and `helpful_vote`. They were collected in 2023, and an LLM that sees them basically gets told what became popular later.
+Finding minimal or zero lift from LLM reranking is a legitimate result—many users have sparse review histories, and documenting a negative finding rigorously is part of the experiment.
 
-Tune on `--period valid`, run `--period test` once. If you change a prompt after looking at the test result, it isn't a test anymore.
-
-It's quite possible that we find no difference. Many customers have few reviews, and even large services report small gains from taste text. That's a fine result as long as we can explain what we measured.
-
-## Key and cost
+## API Key & Cost Budget
 
 ```bash
 uv pip install -r requirements-ai.txt -c constraints.txt
-export ANTHROPIC_API_KEY=...        # never commit it
-export GAMEREC_LLM=claude-haiku-5-5 # the default
+export ANTHROPIC_API_KEY=...        # never commit
+export GAMEREC_LLM=claude-haiku-5-5 # default model
 ```
 
-With the small default model we estimate about $0.0005 per customer for one call and $0.002 for the agent, so 300 customers should stay well under $1. We worked that out from assumed text lengths, so run 5 customers first, look at the printed cost and multiply. Stay with the small model until the comparison works. A bigger one changes cost and quality at the same time, so treat that as its own experiment.
+Using the default small model, estimated cost is ~$0.0005/user for Reordering 2 and ~$0.002/user for the agent—keeping a 300-user run under $1. Validate actual spend on 5 users first before scaling up. Keep the model fixed throughout the baseline comparison; testing a larger model changes cost and quality simultaneously and should be logged as a separate experiment.
 
-Without `--fake`, the reviews go to the LLM provider. Don't send more than the script does, and keep reviews out of the repo, the issues and any screenshots.
+When running without `--fake`, review excerpts are transmitted to the LLM provider. Never send fields beyond what the scripts select, and never commit raw review text to Git, issues, or screenshots.
 
-## Not tested yet
+## Validation Status
 
-All of this has only run on made-up data, with a fake LLM and word-count vectors. We haven't run it with a real LLM, the real E5 model or the real Amazon data. Expect to change prompts and settings in weeks 6 and 7.
+All AI modules are currently verified against synthetic sample data, `--hash` embeddings, and `--fake` LLM stubs. End-to-end prompt tuning on the real Amazon dataset, E5 embeddings, and live Claude calls takes place in Weeks 6–7.

@@ -344,17 +344,16 @@
   {
    "week": 4,
    "guide": "weeks/week4.md",
-   "title": "Putting it online",
-   "goal": "Anybody can open a URL and get recommendations, and we've run the same service on Kubernetes.",
+   "title": "Deploying it",
+   "goal": "One command starts the service on either of our computers, and we've gone back from a bad version.",
    "hours": {
-    "recommender": 15,
-    "ai_tools": 15
+    "recommender": 10,
+    "ai_tools": 10
    },
    "question": "Where do we run it, and when do we compute?",
    "decide": [
     "One number that makes us go back to the old version",
-    "Who may call the public URL, and what could that cost?",
-    "Whose cloud account pays, and who gets the budget alert?"
+    "When would Docker Compose on our own computers stop being enough?"
    ],
    "exercises": [
     {
@@ -380,10 +379,10 @@
     },
     {
      "id": "1-5",
-     "title": "Cloud Run, and going back",
-     "hours": 4,
+     "title": "Docker Compose, and going back",
+     "hours": 3,
      "owner": "both",
-     "doc": "docs/1-5_cloud_run.md",
+     "doc": "docs/1-5_docker_compose.md",
      "stubs": {},
      "tests": [],
      "notes": [],
@@ -394,6 +393,7 @@
     {
      "id": "1-7",
      "title": "The same API on Kubernetes",
+     "optional": true,
      "hours": 4,
      "owner": "both",
      "doc": "docs/1-7_kubernetes.md",
@@ -425,16 +425,16 @@
    ],
    "check": {
     "recommender": [
-     "Watch the other one deploy alone. Only speak up if something would cost money or publish data"
+     "Watch the other one deploy alone. Only speak up if something would publish data"
     ],
     "ai_tools": [
-     "Watch the other one deploy alone. Only speak up if something would cost money or publish data"
+     "Watch the other one deploy alone. Only speak up if something would publish data"
     ]
    },
    "done_when": [
-    "The public URL works on a phone and only shows product number, name and score",
+    "The API works on a phone in the same Wi-Fi and only shows product number, name and score",
     "Each of us has deployed alone and rolled back once",
-    "On Kubernetes, the API kept answering while one copy was stopped",
+    "The API came back by itself after a crash",
     "`project/03_speed_and_cost.md` is filled in"
    ]
   },

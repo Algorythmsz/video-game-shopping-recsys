@@ -1,6 +1,6 @@
 """1-4: check right after deploying that the URL answers properly.
 
-python src/gamerec/smoke.py https://... artifacts/recommendations.jsonl
+python src/gamerec/smoke.py http://127.0.0.1:8080 artifacts/recommendations.jsonl
 """
 
 import json

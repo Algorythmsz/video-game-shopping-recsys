@@ -1,26 +1,22 @@
-# Weekly discussions
+# Weekly Design Discussions
 
-Every week there's one question we argue about before we build. None of them has a single right answer. What we want is to be able to say "I'd choose this one if the company were in that situation", because that's how these questions come up at work and in interviews.
+Each week opens with a structured 45-minute engineering debate before writing code. None of these topics has a single universal answer—the goal is practicing context-dependent architectural reasoning and articulating trade-offs clearly.
 
-| Week | Question | Options |
+| Week | Design Question | Options Evaluated |
 | --- | --- | --- |
-| [1](week1.md) | Does the shop need a recommender at all? | Bestseller list, editors, better search and filters, personal recommendations |
-| [2](week2.md) | What counts as "liked"? | 4 or 5 stars, any review, above the person's own average, what the review says |
-| [3](week3.md) | What do we show a first-time customer? | Bestsellers, bestsellers per console, ask a question, a varied mix |
-| [4](week4.md) | Where do we run it, and when do we compute? | Cloud Run, Kubernetes or a virtual machine; in advance or per request |
-| [5](week5.md) | How does a brand-new game get recommended? | Wait for reviews, use its content, follow the series and genre, reserve a place |
-| [6](week6.md) | What may go into a taste text? | Nothing, everything the AI infers, only what a review supports, only what the customer confirmed |
-| [7](week7.md) | How much should we hand to the agent? | Reorder only, look up reviews, ask and choose its own tools, buy |
-| [8](week8.md) | Should the shop adopt AI? | Adopt, adopt with conditions, test more, hold |
+| [1](week1.md) | Does the store need a recommender at all? | Bestseller list, editorial curation, search & filters, personalized recommendations |
+| [2](week2.md) | What defines a positive ("liked") label? | 4–5 stars, any review, above user average, review sentiment |
+| [3](week3.md) | What should a first-time visitor see? | Global bestsellers, console-scoped bestsellers, onboarding prompt, diverse mix |
+| [4](week4.md) | Where to host, and when to compute lists? | Local, Cloud Run, Kubernetes, VM; offline precomputation vs. online inference |
+| [5](week5.md) | How should brand-new games enter recommendations? | Wait for reviews, content features, franchise/genre rules, exploration slots |
+| [6](week6.md) | What is permitted inside a user taste text? | None, unconstrained LLM inference, quote-verified claims only, user-confirmed only |
+| [7](week7.md) | How much autonomy should the agent have? | Reorder only, review search, tool selection & clarifying questions, purchasing |
+| [8](week8.md) | Should the store adopt the AI layer? | Adopt, adopt with conditions, further testing, hold |
 
-## How we do it
+## Format
 
-It takes about 45 minutes, after we've read that week's steps in the [study guide](../study/README.md). We each defend a different option, ideally not our favourite, and swap sides for a few minutes before we decide. Whoever is going to write the code brings a rough cost for each option, and the other one brings a risk.
+Run each discussion after reviewing that week's [study guide](../study/README.md) steps. Each engineer advocates for a different option—ideally not their personal default—then swaps sides briefly before converging. The implementing engineer brings rough engineering cost estimates; the reviewer highlights failure modes and risks.
 
-If you get stuck, go through the options and ask what gets better for the user, what it costs in money and development time, what happens when it goes wrong, and how we'd know it was the right choice.
+Evaluate options across four dimensions: **user impact**, **engineering & compute cost**, **failure modes**, and **verification strategy**. When working solo, write the strongest case for the option you favor least.
 
-If you're doing this alone, write the best case for the option you like least.
-
-Each page has the options, what real companies do, a case, and some smaller topics for the same week. At the end there's how we'd argue it, folded away so you can decide first.
-
-The shop is made up: 26,000 products, about 150 new ones a week, 40,000 visitors a day, 2,000 of them new, two engineers, and the same bestseller list for everyone. The numbers in the cases are made up too, and the costs in the tables are our rough estimates for a team like that. The company examples are real and have links.
+Each page includes the options matrix, cited industry examples, a concrete scenario based on the synthetic store (26,000 products, ~150 new/week, 40,000 daily visitors, two engineers), secondary topics, and a collapsed reference take at the bottom.

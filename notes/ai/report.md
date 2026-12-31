@@ -17,31 +17,31 @@ Which customers, which period, what we hid, and what every version was allowed t
 
 ## Result
 
-Put the table from `comparison.md` here, with two sentences on how to read it.
+Copy the table from `comparison.md` here, with two sentences explaining how to read it.
 
-## Did people find the reasons convincing?
+## Did people find the explanations convincing?
 
-From the blind sheet:
+From the blind evaluation sheet:
 
 ## What can still go wrong
 
 | Risk | What reduces it | Who watches it | What could still happen |
 |---|---|---|---|
-| Made-up facts | | | |
+| Fabricated facts | | | |
 | Hidden instructions in reviews | | | |
-| LLM is down | | | |
-| Cost grows | | | |
+| LLM outage | | | |
+| Rising costs | | | |
 
 ## What it would cost the shop
 
-The made-up shop has 40,000 visitors a day. Mark every number with [M] for measured or [A] for assumed.
+The sample shop has 40,000 visitors a day. Mark every number with [M] for measured or [A] for assumed.
 
 | | Low | Middle | High |
 |---|---|---|---|
-| Requests a month [A] | | | |
+| Requests per month [A] | | | |
 | Dollars per 1,000 requests [M] | | | |
-| Dollars a month | | | |
-| Extra orders needed to pay for it, at $8 earned per order [A] | | | |
+| Dollars per month | | | |
+| Extra orders needed to break even, at $8 profit per order [A] | | | |
 
 ## What this doesn't show
 

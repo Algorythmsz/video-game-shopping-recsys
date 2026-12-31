@@ -1,6 +1,6 @@
 """1-3: an API that returns recommendations we computed beforehand.
 
-No numpy or pandas in here, so the image stays small and starts fast. Everything it returns is public, so that's only
+No numpy or pandas in here, so the image stays small and starts fast. Everything it returns may become public, so that's only
 product numbers, names and scores. No reviews, prices or pictures.
 """
 

@@ -1,29 +1,29 @@
 ---
-name: Problem report
-about: Something doesn't work as expected
+name: Bug report
+about: Something isn't working as expected
 labels: problem
 ---
 
 Week or exercise:
 
-What I ran:
+Command or steps to reproduce:
 
 ```
 ```
 
-What I expected:
+Expected behavior:
 
-What happened (copy the message):
+Actual behavior (paste error output):
 
 ```
 ```
 
-How often: every time / sometimes / once
+Frequency: always / sometimes / once
 
-How bad is it: blocks us / wrong result / small
+Severity: blocker / wrong result / minor
 
 ---
 
-What we decided: fix now / postpone / leave it and write it down as a limitation
+Decision: fix now / defer / document as a known limitation
 
-- [ ] Whoever found it checked the fix
+- [ ] Verified fixed by the reporter

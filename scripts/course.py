@@ -69,7 +69,7 @@ def check(target: str) -> int:
     if target in EXERCISES:
         chosen = [EXERCISES[target]]
     elif target.isdigit() and 1 <= int(target) <= len(COURSE["weeks"]):
-        chosen = [e for e in EXERCISES.values() if e["week"] == int(target)]
+        chosen = [e for e in EXERCISES.values() if e["week"] == int(target) and not e.get("optional")]
     else:
         sys.exit(f"'{target}' is not a week (1 to {len(COURSE['weeks'])}) or an exercise such as {', '.join(list(EXERCISES)[:6])}")
     for e in chosen:
@@ -214,7 +214,7 @@ def plan_issues() -> list[dict]:
                 body="For both of us. Guide: `study/README.md`\n\n- [ ] Meeting 1: steps 1 to 4\n- [ ] Meeting 2: steps 5 to 12\n\n"
                      "We're finished when we can both do these without notes:\n\n" + "\n".join(f"- [ ] {d}" for d in COURSE["study_done_when"]) + "\n",
                 labels=["study"]))
-        issues += [exercise_issue(e, label, guide) for e in week["exercises"] if e["hours"]]
+        issues += [exercise_issue(e, label, guide) for e in week["exercises"] if e["hours"] and not e.get("optional")]
         for t in week["tasks"]:
             output = f" Write it in `{t['output']}`." if t["output"] else ""
             who = "For both of us" if t["owner"] == "both" else f"For the {OWNERS[t['owner']]}"

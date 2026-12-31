@@ -1,44 +1,38 @@
-# Data formats
+# Data Formats & Contracts
 
-We work on two separate parts, and these files are where they meet. If one side isn't ready, the other keeps going with made-up data in the same format (`python scripts/make_sample_data.py`). If you want to change a format, tell the other one first.
+The recommender and AI tracks communicate strictly through the versioned file schemas below. When an upstream artifact is not yet available, either track can proceed independently using synthetic sample data (`python scripts/make_sample_data.py`). Any schema change requires agreement from both tracks.
 
-IDs are strings. Times are whole milliseconds in UTC. "Before" always means strictly earlier.
+**Conventions**: All IDs are strings. All timestamps are integer milliseconds in UTC. Temporal cutoffs ("before") are strictly exclusive (`<`).
 
-| File | Written by | Read by |
+## Artifact Map
+
+| Path | Producer | Consumers |
 |---|---|---|
-| `data/processed/products.parquet`, `reviews.parquet`, `image_links.parquet` | `scripts/prepare_data.py` | everybody |
-| `artifacts/product_text_vectors.npz` | AI tools, 7-1 | Two-Tower, reordering 1 |
-| `artifacts/product_image_vectors.npz` | AI tools, 2-9 | Two-Tower |
-| `artifacts/candidates/<period>/<name>.parquet` | recommender, 100 per user | ranking model |
-| `artifacts/eval_cases.parquet` | recommender, 3-2 | taste text, comparison |
-| `artifacts/candidates_top20.parquet` | recommender, 3-2 | reordering, comparison |
-| `artifacts/valid/` | recommender, 3-2 | the same two files for tuning prompts and settings |
-| `artifacts/tastes.jsonl` | AI tools, 7-4 | reordering, assistant |
-| `artifacts/recommendations.jsonl` | `scripts/export_recommendations.py` | the API, PostgreSQL in 3-7 |
-| `results/reordering/<period>/<method>.jsonl` | together, 7-5 | the comparison table |
+| `data/processed/products.parquet`, `reviews.parquet`, `image_links.parquet` | `scripts/prepare_data.py` | Both tracks |
+| `artifacts/product_text_vectors.npz` | AI tools (7-1) | Two-Tower, Reordering 1 |
+| `artifacts/product_image_vectors.npz` | AI tools (2-9) | Two-Tower |
+| `artifacts/candidates/<period>/<name>.parquet` | Recommender (100/user) | LightGBM ranker |
+| `artifacts/eval_cases.parquet` | Recommender (3-2) | Taste text, comparison |
+| `artifacts/candidates_top20.parquet` | Recommender (3-2) | Reranking methods, comparison |
+| `artifacts/valid/` | Recommender (3-2) | Validation copies of the two files above for prompt/setting tuning |
+| `artifacts/tastes.jsonl` | AI tools (7-4) | Reranking methods, shopping assistant |
+| `artifacts/recommendations.jsonl` | `scripts/export_recommendations.py` | Recommendation API, PostgreSQL (3-7) |
+| `results/reordering/<period>/<method>.jsonl` | Joint (7-5) | Four-way comparison table |
 
-## Tables
+## Schemas
 
-**products**, one row per product: `product_id`, `title`, `description`, `features` (empty text if missing), `categories` (list), `platforms` (list, empty if unknown), `price` (dollars, empty if unknown), `store`.
+- **`products`** (one row per product): `product_id`, `title`, `description`, `features` (empty string if missing), `categories` (`list[str]`), `platforms` (`list[str]`, empty if unknown), `price` (USD float, null if unknown), `store`.
+- **`reviews`** (one row per review): `review_id` (deterministic per review), `user_id`, `product_id`, `rating`, `title`, `text`, `timestamp_ms`. Includes all users' reviews for products in the catalog.
+- **`eval_cases`** (one row per user): `user_id`, `target_product_id` (most recent liked product in the period not previously rated by the user), `target_time_ms`, `history_end_ms`.
+- **`candidates_top20`** (20 rows per user): `user_id`, `product_id`, `rank` (1–20), `score`, `popularity` (rating count strictly before `history_end_ms`; 0 for unseen products). Excludes items the user has already rated.
+- **Embedding archives (`.npz`)**: `product_ids`, `vectors` (L2-normalized unit rows), `model`.
+- **`tastes.jsonl`** (one JSON object per line): `user_id`, `history_end_ms`, `status` (`ok`, `too_few_reviews`, or `failed`), `tastes` (list of `{text, polarity, review_id, quote}`), `summary`, `model`, `prompt_version`.
+- **Reranking outputs (`results/reordering/...`)** (one JSON object per user/method/run): `user_id`, `method` (`ranking`, `embedding`, `one_call`, or `agent`), `shuffle_seed`, `product_ids` (reordered 20 IDs), `reasons`, `fallback`, `seconds`, `calls`, `input_tokens`, `output_tokens`, `usd`.
 
-**reviews**, one row per review: `review_id` (always the same for the same review), `user_id`, `product_id`, `rating`, `title`, `text`, `timestamp_ms`. It holds the reviews of all users for the products above.
+The PostgreSQL tables in [exercise 3-7](3-7_postgres.md) mirror these artifacts for benchmarking only and are defined in [`schema.sql`](../src/gamerec/schema.sql).
 
-**eval_cases**, one row per user: `user_id`, `target_product_id` (the latest product the user liked in the period and had not rated before), `target_time_ms`, `history_end_ms`.
+## Fairness & Leakage Rules
 
-**candidates_top20**, 20 rows per user: `user_id`, `product_id`, `rank` (1 to 20), `score`, `popularity` (number of ratings before `history_end_ms`, 0 for a new product). Nothing the user has rated before.
-
-**vector files**: `product_ids`, `vectors` (one row each, length 1), `model`.
-
-**tastes**, one JSON object per line: `user_id`, `history_end_ms`, `status` (`ok`, `too_few_reviews` or `failed`), `tastes` (a list of `text`, `polarity`, `review_id`, `quote`), `summary`, `model`, `prompt_version`.
-
-**orders**, one JSON object per user, method and run: `user_id`, `method` (`ranking`, `embedding`, `one_call` or `agent`), `shuffle_seed`, `product_ids` (the same 20 in a new order), `reasons`, `fallback`, `seconds`, `calls`, `input_tokens`, `output_tokens`, `usd`.
-
-The PostgreSQL tables from 3-7 are copies for one exercise. No other part reads them, and their columns are in [`schema.sql`](../src/gamerec/schema.sql).
-
-## Keeping the comparison fair
-
-Everybody stops at the same moment. `history_end_ms` is the start of the period, and neither the recommender nor the taste text gets to see anything after it. If the AI saw newer reviews it would win because it knows more, and we'd think it understands better.
-
-The agent can't look up the answer. During the comparison it only sees reviews from before `target_time_ms`, and never the user's own review of the hidden product.
-
-Prompts and settings are tuned on `artifacts/valid/`, and the test runs once. The users in there weren't used to train the ranking model.
+1. **Shared history cutoff**: Both the recommender and taste-text generation stop at `history_end_ms` (the start of the evaluation period), ensuring neither side has access to newer interactions.
+2. **Review visibility gating**: During evaluation, the agent can only read reviews posted strictly before `target_time_ms`, and never the target user's own review of the held-out item.
+3. **Validation/test separation**: All prompt and hyperparameter tuning happens on `artifacts/valid/`. The test split is evaluated once, and neither split overlaps with users used to train the ranking model.

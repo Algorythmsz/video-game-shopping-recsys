@@ -1,6 +1,6 @@
 """Keeps sending requests and reports every one that fails.
 
-Run it in a second terminal while you stop a pod or update a version:
+Run it in a second terminal while you crash the service or update a version:
 python scripts/watch_requests.py http://127.0.0.1:8080/recommendations/SAMPLEUSER0000 --seconds 60
 """
 

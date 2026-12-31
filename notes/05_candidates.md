@@ -1,6 +1,6 @@
-# Two-Tower against ALS
+# Two-Tower vs. ALS
 
-Our experiments, three at most, chosen before the first result:
+Our experiments (at most three, chosen before seeing the first result):
 
 1.
 2.
@@ -8,17 +8,17 @@ Our experiments, three at most, chosen before the first result:
 
 Recall@100 on the validation period, same users in every row:
 
-| Model | Everybody | 1 to 4 earlier ratings | Only products never rated before |
+| Model | All users | 1 to 4 prior ratings | Products never rated before |
 |---|---|---|---|
 | ALS | | | can't find them |
 | Two-Tower, IDs only | | | can't find them |
 | Two-Tower, text | | | |
-| Two-Tower, text and pictures | | | |
+| Two-Tower, text and images | | | |
 
-Test period, once: ... against ALS, difference ... [ ... , ... ]
+Test period (run once): ... vs. ALS, difference ... [ ... , ... ]
 
-Does the interval contain 0? So what can we claim?
+Does the interval include 0? What can we claim?
 
-Picture links that failed: ... of ...
+Failed image URLs: ... of ...
 
 The service now uses ... because ...

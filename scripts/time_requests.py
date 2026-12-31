@@ -1,7 +1,7 @@
 """Measures how fast a deployed API answers, for the speed and cost page in week 4.
 
-Run: python scripts/time_requests.py https://your-service.run.app/recommendations/SAMPLEUSER0000
-Leave the service alone for 20 minutes first, then the first number is a start from zero.
+Run: python scripts/time_requests.py http://127.0.0.1:8080/recommendations/SAMPLEUSER0000
+Restart the service first, then the first number is the first request after a start.
 It sends one request after another, so it tells you nothing about heavy traffic.
 """
 

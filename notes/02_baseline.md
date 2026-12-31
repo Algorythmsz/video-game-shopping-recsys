@@ -14,13 +14,13 @@ The one we chose on validation:
 
 Its test score:
 
-| Earlier ratings of the user | Users | Test Recall@10 | Test NDCG@10 |
+| User's prior ratings | Users | Test Recall@10 | Test NDCG@10 |
 |---|---|---|---|
 | 0 | | | |
 | 1 to 4 | | | |
 | 5 to 9 | | | |
 | 10 or more | | | |
 
-Did two runs give the same file?
+Did two runs produce the exact same file?
 
 What surprised us:

@@ -1,40 +1,40 @@
-# Why we picked these tools
+# Technology Choices
 
-For every part of the project there were several tools we could have used. Here's what else exists, why we took this one, and what would make us change our mind. Where we say something is fast or cheap without a source, that's our rough judgement.
+This document summarizes the key tooling and architecture decisions across the project, the alternatives evaluated, and the conditions under which a production team would switch. Performance and cost notes without citations reflect engineering estimates.
 
-## Data and models
+## Data & Modeling
 
-| Part | We use | Others | Why | We'd switch when |
+| Component | Chosen | Alternatives | Rationale | Switch Trigger |
 |---|---|---|---|---|
-| Dataset | Amazon Reviews 2023, video games | MovieLens (no reasons), Steam reviews (play time, but one platform), H&M (no reviews), KuaiRand (clicks, but no text) | Ratings, review text, product facts and prices in one place. We need the reviews, because that's where people say why they like something | We need clicks or a clear license |
-| Tables | pandas and Parquet | Polars (faster), DuckDB (SQL), Spark (many machines) | 815,000 ratings fit in memory, and we both know it | The data no longer fits in memory |
-| First model | ALS, written by us | implicit or LightFM (libraries), item similarity | We learn how it works, and it's a strong baseline | It has to go into production quickly. Then we'd take a library |
-| Second model | Two-Tower in PyTorch | SASRec (learns the order of purchases), graph networks | Accepts descriptions and pictures, so new products get a chance | The order of purchases turns out to matter |
-| Ranking | LightGBM, LambdaRank | XGBoost, CatBoost, DCN (deep) | Trains in seconds on small tables, learns the order directly | We have clicks and millions of rows |
-| Pictures | CLIP ViT-B/32 | SigLIP 2, DINOv3 | Small and simple. See [embeddings](embeddings.md) | We want better quality or other languages |
+| Dataset | Amazon Reviews 2023 (Video Games) | MovieLens (no review text), Steam (single platform), H&M (no reviews), KuaiRand (clicks only) | Combines ratings, review text, product metadata, and prices—essential for testing review-grounded reranking | Click/impression logs or a permissive redistribution license are required |
+| Dataframes & Storage | pandas + Parquet | Polars, DuckDB, Spark | 815K ratings fit comfortably in memory; low friction for both engineers | Dataset exceeds single-machine memory |
+| First Retrieval Model | ALS (from scratch) | `implicit`, LightFM, item-item similarity | Strong collaborative baseline while building intuition for sparse matrix factorization | Fast production delivery is prioritized over learning |
+| Second Retrieval Model | Two-Tower (PyTorch) | SASRec (sequential), GNNs | Incorporates text and image embeddings to support cold-start items | Sequential purchase order proves critical |
+| Ranking Model | LightGBM (LambdaRank) | XGBoost, CatBoost, DCN | Trains in seconds on tabular features and optimizes ranking order directly | Millions of rows with dense click/impression logs |
+| Image Embeddings | CLIP ViT-B/32 | SigLIP 2, DINOv3 | Compact, widely understood multimodal baseline (see [`embeddings.md`](embeddings.md)) | Higher visual accuracy or multilingual support is needed |
 
-## Service and deployment
+## Serving & Infrastructure
 
-| Part | We use | Others | Why | We'd switch when |
+| Component | Chosen | Alternatives | Rationale | Switch Trigger |
 |---|---|---|---|---|
-| API | FastAPI | Flask, Django, gRPC | Checks inputs from type hints and writes its own docs page | Other services need very fast internal calls |
-| When to compute | In advance | On request | Fast, and still answers when the model is broken | Tastes change within one visit |
-| Where the lists are | One file in the image | PostgreSQL, Redis | Nothing to run or pay for, and hard to break. In [3-7](3-7_postgres.md) we also try PostgreSQL on our own computers | Lists have to change without a deployment |
-| Database exercise | PostgreSQL with pgvector, in Docker | SQLite, MySQL, Qdrant | Widely used, and it does tables and vectors in one place | Millions of vectors, or very many searches at once |
-| Package | Docker | Cloud Run buildpacks | The same image runs locally, on Cloud Run and on Kubernetes | Almost never |
-| Public service | Cloud Run | GKE, a virtual machine, AWS App Runner | Costs almost nothing without traffic, and gives a URL at once | Several services must run all the time |
-| Kubernetes lab | kind | minikube, the cluster in Docker Desktop, GKE | Free, and one file describes the cluster | We want to try a real cluster |
+| API Framework | FastAPI | Flask, Django, gRPC | Built-in type-hint validation and automatic OpenAPI docs | Low-latency internal service-to-service RPC |
+| Scoring Strategy | Offline batch precomputation | Real-time online inference | Predictable low latency and resilience to training/model failures | User preferences shift significantly within a single session |
+| Recommendation Store | JSONL artifact bundled in image | PostgreSQL, Redis | Zero runtime dependencies and simple rollbacks; PostgreSQL is explored separately in [3-7](3-7_postgres.md) | Recommendations must update independently of container releases |
+| Database Lab | PostgreSQL + `pgvector` (Docker) | SQLite, MySQL, Qdrant | Industry-standard RDBMS supporting both relational tables and vector search in one engine | Tens of millions of vectors or high concurrent vector QPS |
+| Packaging | Docker | Cloud Run buildpacks | Identical runtime across laptops, Cloud Run, and Kubernetes | Rarely |
+| Local Orchestration | Docker Compose | Cloud Run, GKE, VM | Zero cloud cost; single config for versioning, health checks, and rollbacks | External users need a public URL (see optional [Cloud Run](1-5b_cloud_run.md) guide) |
+| Kubernetes Lab (Optional) | `kind` | minikube, Docker Desktop K8s, GKE | Free, declarative local cluster in one config file | Testing against a managed cloud cluster |
 
-## Search and AI
+## Retrieval & AI Layer
 
-| Part | We use | Others | Why | We'd switch when |
+| Component | Chosen | Alternatives | Rationale | Switch Trigger |
 |---|---|---|---|---|
-| Keyword search | BM25 | Elasticsearch, SQLite full text | Finds exact words, works in memory, easy to explain | Many users search at once |
-| Vector search | NumPy, exact | FAISS, an approximate index, pgvector, Qdrant, Milvus | 26,000 products isn't much, and exact search misses nothing. We try pgvector on the reviews in [3-7](3-7_postgres.md) | Millions of vectors, or many updates a day |
-| Agent | A loop we write ourselves | LangGraph, vendor agent kits | We see every step, and we can limit and test it | The flow gets many branches or must survive restarts |
-| Taste text | Written once in advance, with the review behind every line | Give the LLM the latest reviews each time, or fine-tune a model | Shorter prompts, and every claim can be checked | Customers have too few reviews for a summary |
-| Order of the 20 | Four ways compared | Trust the LLM | Finding out is the point of the project | |
+| Lexical Search | BM25 (in-memory) | Elasticsearch, SQLite FTS | Exact keyword matching with zero external infrastructure and clear scoring | High concurrent search traffic or large document indexes |
+| Vector Search | Exact NumPy cosine search | FAISS, HNSW/ANN, pgvector, Qdrant, Milvus | At 26K products, exact search is fast with zero recall loss; `pgvector` is benchmarked in [3-7](3-7_postgres.md) | Millions of vectors or frequent real-time index updates |
+| Agent Orchestration | Custom Python loop (~25 lines) | LangGraph, vendor agent SDKs | Full visibility into every turn, strict cost/step caps, and straightforward unit testing | Complex multi-branch workflows or durable resumable state |
+| User Taste Representation | Precomputed, quote-backed taste text | Passing raw reviews per request; fine-tuning | Shorter prompts and programmatic verification of every claim | Too few reviews per user to form a meaningful summary |
+| Reranking Strategy | Controlled four-way ablation | Defaulting to an LLM | Measuring whether LLM complexity pays off is the core objective | — |
 
-## What we left out
+## Deliberately Omitted
 
-Feast and Redis for live features, ONNX for faster models, Airflow and MLflow for automatic retraining, Prometheus and Grafana for our own monitoring. A real team would need most of these. We don't have room for them in eight weeks, and nothing here changes fast enough to need them yet. They're on the list of [things for later](../README.md#later).
+Feature stores (Feast/Redis), ONNX model optimization, workflow orchestrators and experiment trackers (Airflow/MLflow), and observability stacks (Prometheus/Grafana) are out of scope for an eight-week build. See the [backlog of future work](../README.md#later) for prioritized next steps.

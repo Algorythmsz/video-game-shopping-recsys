@@ -1,18 +1,18 @@
-# 1-7: The same API on Kubernetes
+# 1-7: The same API on Kubernetes (optional)
 
-*Week 4, together, about 4 hours. Code: four blanks in [`app.yaml`](../deploy/kubernetes/app.yaml). Tests: `python scripts/course.py check 1-7`, then the lab below. You need the image from 1-4, and the made-up recommendation file is enough.*
+*Optional, about 4 hours. It isn't in the schedule, and nothing depends on it. Code: four blanks in [`app.yaml`](../deploy/kubernetes/app.yaml). Tests: `python scripts/course.py check 1-7`, then the lab below. You need the image from 1-4, and the sample recommendation file is enough.*
 
-We take the image we just put on Cloud Run and run it again in a small Kubernetes cluster on our own laptop. It's free and you don't need a cloud account. Then we kill things and watch what happens.
+We take the same image we ran with Docker Compose and deploy it in a small local Kubernetes cluster on our laptop. It's free and requires no cloud account. Then we deliberately break things and watch how Kubernetes responds.
 
-Do we need Kubernetes for this project? No. Cloud Run is the better choice for one small service, and the public URL stays there. But many ML teams run on Kubernetes, and once you've set up probes, limits and rollouts yourself you understand much better what Cloud Run was doing for you.
+Do we need Kubernetes for this project? No. Docker Compose is plenty for one small service running locally, and for a public URL Cloud Run would be the simpler choice. Still, many ML teams run on Kubernetes, and it gives us something Compose can't: rolling out a new version with zero downtime.
 
-We won't touch Helm, ingress, autoscaling or a real cloud cluster.
+We won't touch Helm, ingress, autoscaling, or a real cloud cluster.
 
-Before you start: a real Kubernetes API server (version 1.38) accepted these files, but we couldn't start a cluster with running pods where we prepared this. So wherever it says "expected" below, that's what should happen. Nobody has seen it happen yet. If you get an error, copy it exactly.
+Before you start: a real Kubernetes API server (version 1.38) validated these manifests, but we couldn't spin up a cluster with running pods where this guide was prepared. So wherever it says "expected" below, that's what should happen—nobody has observed it live yet. If you hit an error, copy the exact message.
 
 ## Does it run on your laptop? (15 min, do this on day one)
 
-Install [Docker Desktop](https://docs.docker.com/desktop/setup/install/mac-install/), start it, and give it memory under Settings → Resources. We think 4 GB is enough. The [kind guide](https://kind.sigs.k8s.io/docs/user/quick-start/) asks for 6 to 8 GB, but only if you build your own node images.
+Install [Docker Desktop](https://docs.docker.com/desktop/setup/install/mac-install/), start it, and allocate memory under Settings → Resources. We expect 4 GB to be enough; the [kind guide](https://kind.sigs.k8s.io/docs/user/quick-start/) asks for 6 to 8 GB, but only if you build your own node images.
 
 ```bash
 docker info --format '{{.NCPU}} CPUs, {{.MemTotal}} bytes of memory'
@@ -26,40 +26,40 @@ If the node isn't `Ready`, sort that out before going on. Usually it's too littl
 
 ## What Kubernetes does
 
-With `docker run` you give an order: start this container. With Kubernetes you describe what you want, say two running copies of this container. It keeps comparing that with what's really there and fixes the difference. That's more or less the whole idea.
+With `docker run`, you issue an imperative command: start this container. With Kubernetes, you declare the state you want—say, two running copies of this container. It continuously compares that desired state against reality and reconciles any difference. That's more or less the core idea.
 
-| Word | What it is |
+| Term | What it is |
 |---|---|
 | Pod | One running copy of your container |
-| Deployment | What you want: which image, how many copies, how to replace them |
-| Service | One fixed address in front of all copies |
-| Node | A machine that runs pods. Here it's a Docker container made by kind |
-| kind | "Kubernetes in Docker", a cluster for learning and testing |
+| Deployment | Your desired state: which image, how many replicas, and how to roll out updates |
+| Service | A stable network address in front of all replicas |
+| Node | A machine that runs pods—here, a Docker container managed by kind |
+| kind | "Kubernetes in Docker," a local cluster for learning and testing |
 
-And next to Cloud Run:
+And compared with Cloud Run:
 
 | | Cloud Run | Kubernetes |
 |---|---|---|
-| You describe | An image and a few settings | Copies, probes, resources, network |
-| When nobody calls it | Goes down to zero, costs almost nothing | The machines keep running and you keep paying |
-| Good for | A few web services | Many services, long jobs, GPUs, a team that looks after it |
+| You describe | An image and a few settings | Replicas, probes, resource limits, networking |
+| When idle | Scales down to zero, costing almost nothing | Nodes keep running and billing continues |
+| Good for | A few web services | Many services, long-running jobs, GPUs, and a team maintaining it |
 
-We use kind because the whole cluster is one file you can delete and create again. Minikube or the cluster inside Docker Desktop would work too.
+We use kind because the whole cluster is defined in one file that you can tear down and recreate at will. Minikube or Docker Desktop's built-in cluster would work too.
 
 ## Filling in the file (1.5 h)
 
 | Blank | What it has to do |
 |---|---|
-| 1-7.1 | Run 2 copies. During an update there are never fewer than 2 ready, and one extra is allowed |
-| 1-7.2 | Readiness asks `/health` every 2 seconds whether this pod may get requests. Liveness asks `/health` less often whether it should be restarted |
-| 1-7.3 | Reserve a tenth of a CPU and enough memory for each pod, and set an upper limit for memory |
-| 1-7.4 | Send requests to pods with the label `app: api`. The container listens on 8080, and `kind.yaml` expects the Service on node port 30080 |
+| 1-7.1 | Run 2 replicas. During an update, never drop below 2 ready pods, and allow at most 1 extra |
+| 1-7.2 | Readiness checks `/health` every 2 seconds to decide whether this pod should receive traffic. Liveness checks `/health` less often to decide whether it should be restarted |
+| 1-7.3 | Request a tenth of a CPU and enough memory for each pod, and set an upper limit on memory |
+| 1-7.4 | Route traffic to pods with the label `app: api`. The container listens on 8080, and `kind.yaml` expects the Service on node port 30080 |
 
-Take out each `# TODO` comment once its lines are there. How much memory is enough? We measured about 255 MB at the peak, on Linux, with made-up lists for 94,800 users, which is as many as in the real data.
+Remove each `# TODO` comment once you fill in its lines. How much memory is enough? We measured about 255 MB peak on Linux with synthetic sample lists for 94,800 users—the same count as in the real dataset.
 
 ## Starting it (30 min)
 
-Stop the container from 1-4 first, both want port 8080.
+Stop the service from 1-5 first with `docker compose -f deploy/compose.yaml down`, since both use port 8080.
 
 ```bash
 python scripts/make_sample_recommendations.py      # only if you have no recommendation file yet
@@ -90,7 +90,7 @@ kubectl delete pod <name>                     # it gets time to finish
 kubectl delete pod <name of the other> --grace-period=0 --force     # it does not
 ```
 
-Expected: a new pod shows up both times without you doing anything. The polite way shouldn't lose a request, the other one may lose a few. Write down both numbers.
+Expected: a replacement pod starts automatically both times. The graceful delete shouldn't drop a single request; the forced delete may drop a few. Record both numbers.
 
 ## A good update and a bad one (1 h)
 
@@ -104,18 +104,18 @@ kubectl rollout undo deployment/api
 kubectl rollout status deployment/api
 ```
 
-The bad update shouldn't cost a single request, because the old pods stay until a new one is ready. Which of your four blanks takes care of that?
+The bad update shouldn't drop a single request, because the old pods stay up until a new one becomes ready. Which of your four blanks enforces that?
 
-`rollout undo` changes the cluster but not your file. In a real team you'd fix the file as well, or the next deployment brings the mistake right back.
+`rollout undo` updates the cluster state, not your YAML file. On a real team you'd fix the manifest too, or the next deployment will bring the bug right back.
 
 ## One more thing to break (30 min)
 
-Pick one. Say what you think will happen, then try it and undo it.
+Pick one. Predict what will happen, then try it and undo the change.
 
-- Set the memory limit and request to `40Mi` and apply the file. What reason does `kubectl describe pod` give?
+- Set the memory limit and request to `40Mi` and apply the file. What reason does `kubectl describe pod` report?
 - Point only the readiness probe at `/nothing`, then only the liveness probe. What's the difference?
 
-If you're short on time, skip this part. Delete the cluster at the end:
+If you're short on time, skip this part. Delete the cluster when you're done:
 
 ```bash
 kind delete cluster --name games
@@ -123,10 +123,10 @@ kind delete cluster --name games
 
 ## If you're stuck
 
-1. `replicas` and `strategy` are on the same level as `selector`. The two numbers go under `strategy.rollingUpdate`.
-2. A probe looks like `readinessProbe: { httpGet: { path: ..., port: ... }, periodSeconds: ... }`. Without `initialDelaySeconds` it starts right away.
-3. `100m` is a tenth of a CPU. `requests` is what the pod is promised, `limits` is where it gets stopped.
-4. `kubectl explain deployment.spec.strategy` prints the documentation of any field.
+1. `replicas` and `strategy` sit at the same indentation level as `selector`. The two numbers go under `strategy.rollingUpdate`.
+2. A probe looks like `readinessProbe: { httpGet: { path: ..., port: ... }, periodSeconds: ... }`. Without `initialDelaySeconds`, probing starts right away.
+3. `100m` is a tenth of a CPU. `requests` is what the pod is guaranteed, and `limits` is the cap where it gets throttled or killed.
+4. `kubectl explain deployment.spec.strategy` prints the documentation for any field.
 5. If the Service finds no pods, compare its `selector` with the pod labels: `kubectl get endpointslices -l kubernetes.io/service-name=api`.
 
 ## Interview questions
@@ -134,4 +134,4 @@ kind delete cluster --name games
 - What's the difference between a readiness and a liveness probe? What happens if liveness also checks the database, and the database is down?
 - What happens to a pod that uses more memory than its limit? And more CPU than its request?
 - How does a rolling update avoid downtime, and when doesn't it?
-- Why did you choose Cloud Run for the public version?
+- Why isn't Kubernetes your normal way to run the service?

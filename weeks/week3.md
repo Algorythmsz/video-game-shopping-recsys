@@ -2,19 +2,19 @@
 
 *Jan 18 to 24, about 14.5 hours for the recommender side and 11.5 for the AI side*
 
-This week we get the first real recommendations. By the end you can send a user ID to an API and get ten products back.
+This week we get our first real recommendations. By the end of the week, you can send a user ID to an API and get ten products back.
 
 The model is ALS, short for alternating least squares. It gives every user and every product a short list of numbers and adjusts them until they fit the ratings. If a user's numbers and a product's numbers match well, the product is probably a good suggestion. It's an old method and still a decent one.
 
-We don't run the model when a request comes in. We compute a list for every user beforehand, save it to a file, and the API looks it up. That way the API is done before the model is good, we can deploy next week, and a better model later is just a new file.
+We don't run the model when a request comes in. We compute a list for every user beforehand, save it to a file, and the API looks it up. That way, the API is ready before the model is strong, we can deploy next week, and upgrading to a better model later is just swapping in a new file.
 
-The AI side works on two things we need from week 5 on: turning product descriptions into vectors, and a set of functions that look up products and reviews.
+The AI side builds two pieces we'll need starting in week 5: turning product descriptions into embeddings, and a set of functions that look up products and reviews.
 
 Read steps 5 and 8 of the [study notes](../study/README.md) and the first part of [embeddings](../docs/embeddings.md). The [discussion](../discussions/week3.md) is about first-time customers.
 
 ## What we need to decide
 
-What does somebody see who has never rated anything? What exactly goes into the API and what comes out? And what should a product tool return when it finds nothing? An empty list and an error mean different things to an LLM.
+What does someone who has never rated anything see? What exactly goes into the API, and what comes out? And what should a product tool return when it finds nothing? An empty list and an error mean different things to an LLM.
 
 ## What we build
 
@@ -44,9 +44,9 @@ python scripts/ai_embed.py products
 python scripts/ai_similar.py "a relaxing farming game"
 ```
 
-`GAMEREC_HOME=sample` in front of a Python command runs it on the made-up shop. Results go into [`notes/03_als.md`](../notes/03_als.md) and [`notes/ai/search_and_embeddings.md`](../notes/ai/search_and_embeddings.md).
+Prefixing a Python command with `GAMEREC_HOME=sample` runs it on the sample shop. Results go into [`notes/03_als.md`](../notes/03_als.md) and [`notes/ai/search_and_embeddings.md`](../notes/ai/search_and_embeddings.md).
 
-For the review, the recommender side calls each product tool with a product number that doesn't exist. It should say so clearly and not crash. The AI side asks the API for a known user, an unknown user and `k=0`, and checks the answers against what we agreed. Then they take a game they know and look at its ten closest products to see if they make sense.
+For the review, the recommender side calls each product tool with a product ID that doesn't exist; it should say so clearly without crashing. The AI side queries the API for a known user, an unknown user, and `k=0`, checking the responses against what we agreed on. Then they pick a game they know and inspect its ten closest products to see if they make sense.
 
 ## Done when
 
@@ -54,7 +54,7 @@ For the review, the recommender side calls each product tool with a product numb
 - [ ] the API returns 10 products for a known user and popular ones for an unknown user
 - [ ] ALS and the popular list are in one table, with a 95% interval
 - [ ] the tools find a product by words and return its facts and reviews
-- [ ] we can both explain what the other one did
+- [ ] we can both explain what the other developer did
 - [ ] the week is in the [weekly record](../project/06_weekly_record.md)
 
 Interview question: why can't ALS handle a new customer or a new product?
