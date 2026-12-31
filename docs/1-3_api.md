@@ -2,9 +2,9 @@
 
 *Week 3, recommender side, about 3 hours. Code: `recommend_for_user` and `recommendations` in [`api.py`](../src/gamerec/api.py). Tests: `python scripts/course.py check 1-3`*
 
-Now we put a small web service in front of the lists. You ask for a user, you get ten products.
+Now we put a small web service in front of the recommendation lists. You request a user, and you get ten products back.
 
-Talk about the format before anybody writes code, because the assistant reads the same answer later. This is what we'd suggest:
+Agree on the response format before writing code, because the assistant will consume the same payload later. Here's what we suggest:
 
 ```json
 {"user_id": "SAMPLEUSER0001", "source": "personal", "model": "als",
@@ -13,41 +13,41 @@ Talk about the format before anybody writes code, because the assistant reads th
 
 | Who's asking | What they get |
 |---|---|
-| A customer we know | Their own list, `source: personal` |
+| A customer we know | Their personal list, `source: personal` |
 | A customer we don't know | Popular products with `score: null`, `source: popular` |
-| An ID that can't exist, or k outside 1 to 20 | Status 422 and an explanation |
+| An invalid ID, or k outside 1 to 20 | Status 422 with an error message |
 
-We mark where the list came from because otherwise nobody notices when the model stops working. Everybody gets popular products and it all looks fine.
+We include `source` in the response so a broken model can't fail silently—otherwise everyone would receive popular products and everything would still look fine.
 
-There's only the number, the name and the score in it because this URL is public and the dataset has no license. Reviews and pictures wait until week 8, behind a login.
+Each item contains only the product ID, title, and score so we can safely expose this URL publicly later even though the dataset has no stated license. Reviews and images wait until week 8, behind authentication.
 
 ## Where do the lists come from?
 
 | | Good | Bad |
 |---|---|---|
-| Read a finished file at startup (we do this) | Answers in about a millisecond, very little can break | Doesn't know what you bought a minute ago |
-| Run the model on every request | Always fresh | Needs the model, its data and a time limit |
-| Read from a database (we try it in [3-7](3-7_postgres.md)) | Lists change without a new deployment | One more service to pay for and watch |
+| Load a precomputed file at startup (we do this) | Responds in about a millisecond, with very little that can break | Doesn't reflect what you bought a minute ago |
+| Run the model on every request | Always fresh | Requires serving the model, its data, and meeting a latency budget |
+| Read from a database (we try it in [3-7](3-7_postgres.md)) | Lists update without a new deployment | One more service to pay for and monitor |
 
 ## Writing it
 
-`recommend_for_user` is a plain function, so you can test it without FastAPI. All the rules go in there. `recommendations` only checks the input and builds the answer.
+`recommend_for_user` is a plain Python function, so you can test it without FastAPI. Put all the business logic there; `recommendations` only validates the input and builds the response.
 
-Then run it and play with it:
+Then run the server and try it out:
 
 ```bash
 python scripts/make_sample_recommendations.py      # only if you have no real file yet
 PYTHONPATH=src uvicorn --factory gamerec.api:app_from_env --reload
 ```
 
-Open http://127.0.0.1:8000/docs and try `SAMPLEUSER0001`, `UNKNOWNUSER0000`, `abc` and `k=0`.
+Open http://127.0.0.1:8000/docs and test `SAMPLEUSER0001`, `UNKNOWNUSER0000`, `abc`, and `k=0`.
 
 ## If you're stuck
 
-1. Slicing a tuple gives you a new one. If you `append` to a list inside `store`, you change the answer for everybody.
+1. Slicing a tuple returns a new one. If you `append` to a list inside `store`, you mutate the stored data for every subsequent request.
 2. Check for duplicates with a set.
-3. In `Annotated[int, Query(...)]`, "at least" and "at most" are `ge` and `le`. FastAPI makes the 422 for you.
-4. `titles.get(product, "")` survives a product without a name.
+3. In `Annotated[int, Query(...)]`, "at least" and "at most" are `ge` and `le`. FastAPI generates the 422 response automatically.
+4. `titles.get(product, "")` handles products missing a title.
 
 ## Interview questions
 

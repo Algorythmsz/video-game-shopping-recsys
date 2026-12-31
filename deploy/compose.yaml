@@ -1,0 +1,21 @@
+# The recommendation API on one computer. (given)
+#   docker compose -f deploy/compose.yaml up -d --build --wait                 # build v1 and start it
+#   VERSION=v2 docker compose -f deploy/compose.yaml up -d --build --wait      # build v2 and switch to it
+#   VERSION=v1 docker compose -f deploy/compose.yaml up -d --no-build --wait   # go back to the v1 we already have
+#   docker compose -f deploy/compose.yaml down
+name: gamerec
+services:
+  api:
+    image: game-recs:${VERSION:-v1}
+    build:
+      context: ..
+      dockerfile: deploy/Dockerfile
+    ports:
+      - "${BIND:-127.0.0.1}:8080:8080" # BIND=0.0.0.0 lets other devices in your network call it
+    restart: unless-stopped # start again after a crash
+    mem_limit: 512m # we measured about 255 MB at the peak
+    healthcheck: # --wait returns once this works
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8080/health', timeout=2)"]
+      interval: 2s
+      timeout: 3s
+      retries: 15

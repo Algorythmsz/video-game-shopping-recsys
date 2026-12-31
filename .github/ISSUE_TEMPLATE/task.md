@@ -1,19 +1,19 @@
 ---
 name: Task
-about: Something that takes 1 to 4 hours
+about: A scoped piece of work taking 1–4 hours
 ---
 
-What we want:
+Goal:
 
 Guide: <!-- link to the weekly guide -->
 
-Who does it:
+Owner:
 
 ## Before we build
 
-It's done when:
+Definition of done:
 
-Which inputs do we test, and what should come out?
+What inputs will we test, and what output do we expect?
 
 | Input | Expected result |
 |---|---|

@@ -1,6 +1,6 @@
 # Goals and requirements
 
-> We fill this in together in week 1 and delete the grey text afterwards. It should fit on one page. `[[...]]` is a blank. Put a label on every number: **[M]** if we measured it, with the command, **[A]** if we assume it, with a low and a high value, **[P]** if it's planned.
+> We fill this in together in week 1 and delete the gray text afterward. It should fit on one page. `[[...]]` is a blank. Label every number: **[M]** if we measured it (with the command), **[A]** if we assumed it (with a low and a high value), or **[P]** if it's planned.
 
 ## The problem
 
@@ -12,7 +12,7 @@ Who has the problem, what happens today, and what do we want to be able to decid
 
 ## What customers might ask for
 
-Each of us writes five, without showing them to the other. The AI side turns all ten into requirements we can test.
+Each of us writes five without showing them to the other developer. The AI side turns all ten into testable requirements.
 
 | # | Request in the customer's words | Requirement | How we test it |
 |---|---|---|---|
@@ -24,19 +24,19 @@ Each of us writes five, without showing them to the other. The AI side turns all
 | What | Compared with | Metric | Target |
 |---|---|---|---|
 | Finding candidates | Popular products, ALS | Recall@100 | [[ ]] |
-| Ordering the 20 | The ranking model | NDCG@10, response time and cost together | Set in week 7, before the results |
+| Ordering the 20 | The ranking model | NDCG@10, response time, and cost together | Set in week 7, before the results |
 | The service | None | p95 response time, error rate | [[ ]] |
-| Requests in words | Filters only | Share of requests with all conditions met | [[ ]] |
+| Natural-language requests | Filters only | Share of requests with all conditions met | [[ ]] |
 
 ## Limits
 
-We don't do payment, orders or real customers, and we don't claim anything about sales.
+We don't handle payments, orders, or real customers, and we make no claims about sales.
 
-We have [[ ]] hours a week for the recommender and [[ ]] for the AI part, and we spend at most [[ ]] on cloud and [[ ]] on LLM calls.
+We have [[ ]] hours a week for the recommender and [[ ]] for the AI part. We spend nothing on cloud infrastructure and at most [[ ]] on LLM calls.
 
-If time runs out we drop the picture vectors first, the Kubernetes lab second and the PostgreSQL exercise third. We keep the evaluation code, the deployment and the four-way comparison whatever happens.
+If time runs out, we drop the image embeddings first and the PostgreSQL exercise second. We keep the evaluation code, the deployment, and the four-way comparison no matter what.
 
-What we may publish: the dataset doesn't come with a license. [[Public: product number, name and score. Reviews and pictures only behind a login. Nothing from the dataset on GitHub.]]
+What we can publish: the dataset doesn't come with a license. [[Could be public: product ID, name, and score. Reviews and images only behind a login. Nothing from the dataset on GitHub.]]
 
 ## What could go wrong
 

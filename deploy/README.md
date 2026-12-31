@@ -1,22 +1,23 @@
-# Running the service
+# Deployment
 
-One image, three places to run it: our laptops, Cloud Run, and a small Kubernetes cluster to practise on.
+We run the recommendation API locally with Docker Compose. The same Docker image works unmodified on Cloud Run and Kubernetes—optional guides are included for both.
 
 ```mermaid
 flowchart LR
     f[(recommendations.jsonl)] --> image[Image game-recs]
     api[api.py] --> image
-    image --> laptop[Your laptop]
-    image --> run[Cloud Run: public]
-    image --> kind[kind: Kubernetes lab]
+    image --> compose[Docker Compose: local]
+    image -.-> run[Cloud Run: optional]
+    image -.-> kind[Kubernetes lab: optional]
 ```
 
-| File | What it does | Who |
+| File | Purpose | Status |
 |---|---|---|
-| [`Dockerfile`](Dockerfile) | Builds the image from the API and one recommendation file | Given |
-| [`Dockerfile.dockerignore`](Dockerfile.dockerignore) | Only lets four files into the image, so no reviews or keys slip in | Given |
-| [`kubernetes/app.yaml`](kubernetes/app.yaml) | How the API runs on Kubernetes: copies, health checks, memory, address | Together (1-7) |
-| [`kubernetes/kind.yaml`](kubernetes/kind.yaml) | The local cluster | Given |
-| [`postgres/compose.yaml`](postgres/compose.yaml) | A local PostgreSQL with pgvector. The service doesn't use it | Given |
+| [`Dockerfile`](Dockerfile) | Packages the FastAPI service alongside a recommendation file | Given |
+| [`Dockerfile.dockerignore`](Dockerfile.dockerignore) | Allowlists only four files so reviews and secrets can't leak into the image | Given |
+| [`compose.yaml`](compose.yaml) | Local Compose service config: version tag, port mapping, health check, memory limit | Given |
+| [`kubernetes/app.yaml`](kubernetes/app.yaml) | Kubernetes manifest: replicas, probes, memory limits, and service routing | Optional (1-7) |
+| [`kubernetes/kind.yaml`](kubernetes/kind.yaml) | Local `kind` cluster configuration | Given, optional |
+| [`postgres/compose.yaml`](postgres/compose.yaml) | Local PostgreSQL + pgvector container (for exercise 3-7; not wired to the API) | Given |
 
-Guides: [Docker](../docs/1-4_docker.md), [Cloud Run](../docs/1-5_cloud_run.md), [Kubernetes](../docs/1-7_kubernetes.md), [PostgreSQL](../docs/3-7_postgres.md).
+Guides: [Docker](../docs/1-4_docker.md), [Docker Compose](../docs/1-5_docker_compose.md), [PostgreSQL](../docs/3-7_postgres.md). Optional: [Cloud Run](../docs/1-5b_cloud_run.md), [Kubernetes](../docs/1-7_kubernetes.md).

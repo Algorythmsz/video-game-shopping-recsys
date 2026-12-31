@@ -1,10 +1,10 @@
 # Ranking: from 100 to 20
 
-| | Candidate order | Ranking model | Difference with 95% interval |
+| | Candidate order | Ranking model | Difference (95% CI) |
 |---|---|---|---|
 | NDCG@10, held-out validation users | | | |
-| NDCG@10, test, once | | | |
+| NDCG@10, test (run once) | | | |
 
-The three features it uses most, and whether they make sense for a game shop:
+Top three features, and whether they make sense for a game shop:
 
 The hidden product is among the 20 for ... % of test users. No reordering can help the others.

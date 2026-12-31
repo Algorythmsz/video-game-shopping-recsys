@@ -2,9 +2,9 @@
 
 *Week 8, together, about 3 hours. Code: `verdict` and `blind_sheet` in [`report.py`](../src/gamerec/ai/report.py), and the report in `notes/ai/report.md`. Tests: `python scripts/course.py check 7-9`. You need the table from 7-5.*
 
-We have a table now, but somebody still has to say "we switch this on" or "we don't". We wrote the limits down before the test run, so we can't bend them now.
+We have our results table now, but someone still has to make the call: ship it or don't. Because we wrote down our thresholds before the test run, we can't move the goalposts now.
 
-`verdict` goes through these questions in this order:
+`verdict` evaluates these questions in order:
 
 | Question | If no | If yes |
 |---|---|---|
@@ -14,35 +14,35 @@ We have a table now, but somebody still has to say "we switch this on" or "we do
 | Is it fast enough while someone waits? | with conditions: compute_in_advance | next |
 | Is the average gain large enough? | with conditions: gain_uncertain | adopt |
 
-Don't mix up "not proven" and "too small". With the first one you need more customers. With the second you can stop.
+Don't confuse "not proven" with "too small." The first means you need a larger sample; the second means you can stop.
 
-Every version gets compared with the step above it. So the agent's row really asks what looking up reviews added to a single call.
+Each method is compared against the step directly above it, so the agent's row really asks how much looking up reviews added over a single LLM call.
 
 ## Reading the reasons blind
 
-NDCG can't tell whether a reason is convincing. This command writes the first five products and the reasons of each version for 20 customers, with letters where the names would be:
+NDCG can't tell whether an explanation is actually convincing. This command outputs the top five products and reasons from each method for 20 customers, replacing method names with letters:
 
 ```bash
 python scripts/ai_compare.py sheet
 ```
 
-Grade first, then open the key. You'll recognise the version without reasons right away, so mostly look at reordering 2 against 3.
+Grade first, then open the answer key. You'll recognize the version without explanations right away, so focus mainly on comparing Reordering 2 against Reordering 3.
 
 ## What we decided
 
 | Question | Options | Ours, and why |
 |---|---|---|
-| When to set the limits | After the result, or before | Before. Otherwise every result is a success |
-| Format | Slides, or one page plus the table | One page. That's what a manager will actually read |
-| A weak result | Leave it out, or report it | Report it. "We tested an agent and didn't switch it on, here's why" is a good answer in an interview |
+| When to set thresholds | After seeing results, or before | Before. Otherwise every result looks like a win |
+| Format | Slide deck, or one page plus the table | One page plus the table—that's what a manager will actually read |
+| Weak result | Omit it, or report it | Report it. "We tested an agent and decided not to ship it—here's why" is a strong interview answer |
 
 ## What to do
 
-About an hour for the code and 40 minutes to grade the sheet, each on our own. Then fill in `notes/ai/report.md`. The recommender side checks every number against the table and the AI side checks every example. Describe reviews in your own words, because we can't publish them.
+Expect about an hour for the code and 40 minutes to grade the blind sheet independently. Then fill in `notes/ai/report.md`. The recommender side verifies every number against the table, and the AI side checks every example. Paraphrase reviews in your own words since we can't publish raw review text.
 
-At the end the recommender side writes down a verdict without looking at the other one, and we compare.
+At the end, the recommender side writes down a verdict before looking at the AI side's, and then we compare.
 
-Be careful with sentences like "offline NDCG rose, so sales will rise". We didn't measure that. Say what an A/B test would have to show. And look at the limits once more: would we pay for this with our own money?
+Watch out for claims like "offline NDCG rose, so sales will rise." We didn't measure sales. State clearly what an A/B test would need to prove. And look at the thresholds one more time: would we pay for this out of our own pockets?
 
 ## If you're stuck
 

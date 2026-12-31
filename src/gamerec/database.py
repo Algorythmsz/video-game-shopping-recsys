@@ -1,6 +1,6 @@
 """3-7: keep the recommendation lists and the review vectors in PostgreSQL.
 
-The public API still reads its file. This runs on our own computers, so we can compare the two.
+The API still reads its file. This runs on our own computers, so we can compare the two.
 """
 
 import os

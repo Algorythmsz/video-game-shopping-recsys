@@ -1,25 +1,25 @@
-## What changed, and why
+## What changed and why
 
 Issue:
 
 ## For the reviewer
 
-Read this first: <!-- one file or function -->
+Start here: <!-- one file or function -->
 
-Look for: <!-- see "review" in the weekly guide -->
+What to look for: <!-- see the review section in the weekly guide -->
 
-Try it with: <!-- commands -->
+How to test it: <!-- commands -->
 
-## Checks
+## Checklist
 
-- [ ] `python scripts/course.py check <week>`
-- [ ] Numbers before and after, with the command:
-- [ ] No reviews, product files, pictures or keys in here
+- [ ] `python scripts/course.py check <week>` passes
+- [ ] Before/after numbers recorded (with the command used):
+- [ ] No reviews, product files, images, or secrets committed
 
-## Review (the other one fills this in)
+## Review (filled in by the reviewer)
 
-What this change does, in my own words:
+Summary of the change in my own words:
 
-What I tried by hand:
+What I tested manually:
 
 Open questions or risks:

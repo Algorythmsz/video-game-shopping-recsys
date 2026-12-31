@@ -9,7 +9,7 @@
 | Products | | 25,600 |
 | First and last day | | |
 | Share of 4 and 5 stars | | |
-| Repeated user and product pairs | | |
+| Duplicate user-product pairs | | |
 
 Do we trust the file? Why?
 
@@ -17,12 +17,12 @@ Do we trust the file? Why?
 
 | Question | Answer | What it means for us |
 |---|---|---|
-| Ratings of the median user, and of the median product | | |
+| Ratings per median user and per median product | | |
 | Users who appear for the first time in the test period | | |
-| Products with a platform, price, description, picture link | | |
-| Platforms that were wrong, out of 20 checked by hand | | |
-| Words in the median review | | |
-| 5-star reviews about the delivery, out of 30 | | |
+| Products with a platform, price, description, and image URL | | |
+| Incorrect platforms out of 20 checked by hand | | |
+| Word count of the median review | | |
+| 5-star reviews about shipping, out of 30 | | |
 
 Three things in this data that could mislead us later:
 
