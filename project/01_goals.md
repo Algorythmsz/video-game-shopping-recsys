@@ -34,7 +34,7 @@ We don't do payment, orders or real customers, and we don't claim anything about
 
 We have [[ ]] hours a week for the recommender and [[ ]] for the AI part, and we spend at most [[ ]] on cloud and [[ ]] on LLM calls.
 
-If time runs out we drop the picture vectors first and the Kubernetes lab second. We keep the evaluation code, the deployment and the four-way comparison whatever happens.
+If time runs out we drop the picture vectors first, the Kubernetes lab second and the PostgreSQL exercise third. We keep the evaluation code, the deployment and the four-way comparison whatever happens.
 
 What we may publish: the dataset doesn't come with a license. [[Public: product number, name and score. Reviews and pictures only behind a login. Nothing from the dataset on GitHub.]]
 

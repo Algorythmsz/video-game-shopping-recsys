@@ -1,0 +1,3 @@
+# PostgreSQL with pgvector, week 6. The database itself runs in Docker, see deploy/postgres/.
+psycopg[binary]>=3.2
+pgvector>=0.4

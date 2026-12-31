@@ -20,6 +20,8 @@ The recommender side does [exercise 0-1](../docs/0-1_ratings.md) (2 h), which is
 
 The AI side drafts the requirements in [`project/01_goals.md`](../project/01_goals.md) (3 h). For that each of us writes down five things a customer might ask the assistant, without showing the other. The ten together become the requirements. Then we finish the goal page and the decisions together (1.5 h).
 
+If you haven't set up your computer yet, do the [setup](../docs/working_together.md#setup) first. It creates the virtual environment that all commands in this course run in.
+
 These are the commands:
 
 ```bash

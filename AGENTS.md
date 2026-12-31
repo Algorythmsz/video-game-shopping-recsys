@@ -26,12 +26,12 @@ Week 1 begins with reading the [study notes](study/README.md) together, and ever
 
 ## Setup
 
-You need Git and Python 3.13. The commands are for macOS and Linux, on Windows use WSL.
+You need Git and [uv](https://docs.astral.sh/uv/getting-started/installation/), which downloads Python 3.13 if it's missing. The commands are for macOS and Linux, on Windows use WSL.
 
 ```bash
-python3 -m venv .venv
+uv venv --python 3.13
 source .venv/bin/activate
-pip install -r requirements.txt -c constraints.txt
+uv pip install -r requirements.txt -c constraints.txt
 ```
 
 Later exercises need more. `requirements` in `course.json` says which file, and you install it the same way, with `-c constraints.txt`.

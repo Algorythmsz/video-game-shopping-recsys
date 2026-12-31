@@ -1,0 +1,21 @@
+# A PostgreSQL with pgvector for exercise 3-7. It only listens on your own computer, so a simple password is fine.
+#   docker compose -f deploy/postgres/compose.yaml up -d --wait
+#   docker compose -f deploy/postgres/compose.yaml down        # add -v to delete the data too
+name: gamerec-db
+services:
+  db:
+    image: pgvector/pgvector:pg18
+    environment:
+      POSTGRES_USER: gamerec
+      POSTGRES_PASSWORD: gamerec
+      POSTGRES_DB: gamerec
+    ports:
+      - "127.0.0.1:5433:5432" # 5433, in case you already have a PostgreSQL on 5432
+    volumes:
+      - data:/var/lib/postgresql
+    healthcheck:
+      test: ["CMD", "pg_isready", "-h", "127.0.0.1", "-U", "gamerec"]
+      interval: 2s
+      retries: 30
+volumes:
+  data:

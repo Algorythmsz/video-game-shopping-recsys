@@ -19,6 +19,8 @@ src/gamerec/
 ├── images.py       Joins text and picture vectors, and finds pictures with words
 ├── ranker.py       Small ranking model that cuts 100 candidates to 20
 ├── api.py          The public web service
+├── database.py     The same lists in PostgreSQL, and a vector search with pgvector
+├── schema.sql      The tables for database.py
 ├── smoke.py        Calls a deployed URL and reports wrong answers
 ├── paths.py        Where data and results are kept
 └── ai/             Tastes, review search, tools, agent and assistant
@@ -37,6 +39,7 @@ flowchart LR
     cand --> ranker[ranker.py] --> top[(20 products)]
     top --> api[api.py]
     top --> ai[ai/]
+    top --> db[database.py]
     products --> ai
     cand --> metrics[metrics.py]
     top --> metrics
@@ -61,6 +64,8 @@ Most of these files don't import each other. The commands in [`scripts/`](../../
 | [`images.py`](images.py) | Joins text and picture vectors, and finds pictures with words | Vectors | One content vector per product | AI tools (2-9) | [`test_images.py`](../../tests/test_images.py) |
 | [`ranker.py`](ranker.py) | Small ranking model that cuts 100 candidates to 20 | Candidates, earlier ratings | The best 20 per user | Recommender (3-2) | [`test_ranker.py`](../../tests/test_ranker.py) |
 | [`api.py`](api.py) | The public web service. Looks up lists we computed beforehand | `artifacts/recommendations.jsonl` | JSON | Recommender (1-3) | [`test_api.py`](../../tests/test_api.py) |
+| [`database.py`](database.py) | Keeps the lists of several models in PostgreSQL and searches review vectors. The public API doesn't use it | Lists, review vectors | Tables, lists, review ids | Recommender (3-7) | [`test_database.py`](../../tests/test_database.py) |
+| [`schema.sql`](schema.sql) | The tables for `database.py` | – | – | Given | – |
 | [`smoke.py`](smoke.py) | Calls a deployed URL and reports wrong answers | URL | List of problems | Together (1-4) | [`test_smoke.py`](../../tests/test_smoke.py) |
 | [`paths.py`](paths.py) | Where data and results are kept. `GAMEREC_HOME=sample` switches to the made-up shop | – | Paths | Given | – |
 

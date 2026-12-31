@@ -19,7 +19,7 @@ We also have to put the text vector and the picture vector together somehow. You
 Write both functions, about an hour. Then compute the vectors for 5,000 products and search with five phrases:
 
 ```bash
-pip install -r requirements-ai.txt -c constraints.txt
+uv pip install -r requirements-ai.txt -c constraints.txt
 python scripts/embed_images.py --max-products 5000
 python scripts/embed_images.py --search "racing wheel with pedals"
 ```

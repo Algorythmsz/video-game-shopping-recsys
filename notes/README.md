@@ -9,6 +9,7 @@ The scripts print numbers, and in here we write down what they mean. Whoever did
 | [`03_als.md`](03_als.md) | ALS against the popular list | 1-2 |
 | [`05_candidates.md`](05_candidates.md) | Two-Tower against ALS, with and without text and pictures | 2-1, 2-9, 3-6 |
 | [`06_ranking.md`](06_ranking.md) | The ranking model against the candidate order | 3-2 |
+| [`06_database.md`](06_database.md) | PostgreSQL against our files | 3-7 |
 | [`ai/search_and_embeddings.md`](ai/search_and_embeddings.md) | Text vectors and review search | 7-1, 7-2 |
 | [`ai/taste_check.md`](ai/taste_check.md) | Whether the reviews really support the taste texts | 7-3, 7-4 |
 | [`ai/comparison.md`](ai/comparison.md) | Our limits, and the four ways side by side | 7-5, 7-7, 7-10, 7-11 |

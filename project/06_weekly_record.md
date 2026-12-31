@@ -64,6 +64,7 @@ Can the recommender side explain the AI part? ___ And the other way round? ___
 | Every line of a taste text has a review behind it | | |
 | A product the LLM made up never gets into the list | | |
 | The A/B test page is written | | |
+| PostgreSQL and the file return the same lists, and `notes/06_database.md` says which one we'd use | | |
 
 Can the recommender side explain the AI part? ___ And the other way round? ___
 
