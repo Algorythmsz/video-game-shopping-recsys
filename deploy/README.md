@@ -4,11 +4,11 @@ We run the recommendation API locally with Docker Compose. The same Docker image
 
 ```mermaid
 flowchart LR
-    f[(recommendations.jsonl)] --> image[Image game-recs]
-    api[api.py] --> image
-    image --> compose[Docker Compose: local]
-    image -.-> run[Cloud Run: optional]
-    image -.-> kind[Kubernetes lab: optional]
+    f[("recommendations.jsonl")] --> image["Image game-recs"]
+    api["api.py"] --> image
+    image --> compose["Docker Compose: local"]
+    image -.-> run["Cloud Run: optional"]
+    image -.-> kind["Kubernetes lab: optional"]
 ```
 
 | File | Purpose | Status |

@@ -30,18 +30,24 @@ src/gamerec/
 
 ```mermaid
 flowchart LR
-    raw[(Raw files)] --> ratings[ratings.py] --> split[split.py] --> periods[periods.py]
-    raw --> products[products.py]
-    periods --> pop[popularity.py] --> cand[(100 candidates)]
-    periods --> als[als.py] --> cand
-    periods --> tt[two_tower.py] --> cand
-    images[images.py] --> tt
-    cand --> ranker[ranker.py] --> top[(20 products)]
-    top --> api[api.py]
-    top --> ai[ai/]
-    top --> db[database.py]
+    raw[("Raw files")] --> ratings["ratings.py"]
+    ratings --> split["split.py"]
+    split --> periods["periods.py"]
+    raw --> products["products.py"]
+    periods --> pop["popularity.py"]
+    pop --> cand[("100 candidates")]
+    periods --> als["als.py"]
+    als --> cand
+    periods --> tt["two_tower.py"]
+    tt --> cand
+    images["images.py"] --> tt
+    cand --> ranker["ranker.py"]
+    ranker --> top[("20 products")]
+    top --> api["api.py"]
+    top --> ai["ai/"]
+    top --> db["database.py"]
     products --> ai
-    cand --> metrics[metrics.py]
+    cand --> metrics["metrics.py"]
     top --> metrics
 ```
 

@@ -8,17 +8,18 @@ Prefix any Python script with `GAMEREC_HOME=sample` to run it against the synthe
 
 ```mermaid
 flowchart LR
-    down[download_data.sh] --> prep[prepare_data.py]
-    sample[make_sample_data.py] --> prep
-    prep --> als[train_als.py]
-    prep --> tt[train_two_tower.py]
-    img[embed_images.py] --> tt
-    als --> cmp[compare_candidates.py]
+    down["download_data.sh"] --> prep["prepare_data.py"]
+    sample["make_sample_data.py"] --> prep
+    prep --> als["train_als.py"]
+    prep --> tt["train_two_tower.py"]
+    img["embed_images.py"] --> tt
+    als --> cmp["compare_candidates.py"]
     tt --> cmp
-    als --> rank[rank_candidates.py]
+    als --> rank["rank_candidates.py"]
     tt --> rank
-    rank --> exp[export_recommendations.py] --> api[API]
-    rank --> ai[AI commands]
+    rank --> exp["export_recommendations.py"]
+    exp --> api["API"]
+    rank --> ai["AI commands"]
 ```
 
 ## Course management

@@ -6,27 +6,34 @@ This subpackage handles review search, taste extraction, LLM-based reranking of 
 
 ```mermaid
 flowchart LR
-  subgraph R[Recommender part]
-    C[20 candidates per customer]
+  subgraph R["Recommender part"]
+    C["20 candidates per customer"]
   end
-  V[Reviews] --> T[taste.py<br>taste text, made in advance]
-  V --> S[review_search.py]
-  P[Products] --> L[lookup.py]
-  P --> E[embedding.py]
-  T --> O1[reorder_embedding.py<br>no LLM call]
+  V["Reviews"] --> T["taste.py<br/>taste text, precomputed"]
+  V --> S["review_search.py"]
+  P["Products"] --> L["lookup.py"]
+  P --> E["embedding.py"]
+  T --> O1["reorder_embedding.py<br/>no LLM call"]
   E --> O1
-  T --> O2[reorder_llm.py<br>one LLM call]
+  T --> O2["reorder_llm.py<br/>one LLM call"]
   L --> O2
-  T --> O3[agent.py<br>looks up reviews]
+  T --> O3["agent.py<br/>looks up reviews"]
   S --> O3
-  C --> O1 & O2 & O3
-  C --> K[compare.py<br>four-way table]
-  O1 & O2 & O3 --> K
-  K --> D[report.py<br>adopt or hold]
-  A[assistant.py] --> F[filters.py] --> A
-  O1 & O2 --> A
+  C --> O1
+  C --> O2
+  C --> O3
+  C --> K["compare.py<br/>four-way table"]
+  O1 --> K
+  O2 --> K
+  O3 --> K
+  K --> D["report.py<br/>adopt or hold"]
+  A["assistant.py"] --> F["filters.py"]
+  F --> A
+  O1 --> A
+  O2 --> A
   S --> A
-  A --> Q[self_check.py] --> W[web.py<br>chat page with login]
+  A --> Q["self_check.py"]
+  Q --> W["web.py<br/>chat page with login"]
 ```
 
 ## Module reference

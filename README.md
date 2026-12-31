@@ -27,14 +27,16 @@ Restricting the LLM to the top 20 candidates keeps latency and token costs bound
 
 ```mermaid
 flowchart LR
-    R[(Ratings)] --> C[100 candidates<br/>ALS, Two-Tower] --> K[Top 20<br/>ranking model]
-    V[(Reviews)] --> T[Taste text<br/>precomputed by LLM]
-    K --> A[Taste-based reranking<br/>agent]
+    R[("Ratings")] --> C["100 candidates<br/>ALS, Two-Tower"]
+    C --> K["Top 20<br/>ranking model"]
+    V[("Reviews")] --> T["Taste text<br/>precomputed by LLM"]
+    K --> A["Taste-based reranking<br/>agent"]
     T --> A
-    V --> S[Review search] --> A
-    K --> P[Recommendation API]
-    A --> H[Shopping assistant<br/>behind login]
-    U[Natural-language query] --> H
+    V --> S["Review search"]
+    S --> A
+    K --> P["Recommendation API"]
+    A --> H["Shopping assistant<br/>behind login"]
+    U["Natural-language query"] --> H
 ```
 
 ### Guardrails & Controlled Evaluation
