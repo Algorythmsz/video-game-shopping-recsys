@@ -128,12 +128,15 @@ Models are trained on the 5-core subset (users and items with ≥5 ratings), wit
 
 Items intentionally scoped out of the eight-week build, with rough effort estimates (real-time serving is the highest priority):
 
-- Real-time serving with Redis, ONNX, and load testing (36 h)
-- Public deployment on [Cloud Run](docs/1-5b_cloud_run.md) (4 h)
-- Local multi-replica deployment on [Kubernetes](docs/1-7_kubernetes.md) (4 h)
-- Automated CI/CD deployment (2 h)
+### Modeling & Product
 - Incremental taste-text updates after each new review (4 h)
 - Simulated user personas for assistant evaluation (6 h)
 - Deep ranking with DCN (8 h)
 - logQ sampling correction, SASRec sequential retrieval, and ANN search (30 h)
-- Scheduled retraining, canary releases, and production monitoring (36 h)
+
+### Serving, MLOps & Cloud Scale-Up
+- Public deployment on [Cloud Run](docs/1-5b_cloud_run.md) (4 h) and local multi-replica [Kubernetes](docs/1-7_kubernetes.md) (4 h)
+- Real-time inference serving with Redis, ONNX Runtime / Triton Inference Server (or KServe), and load testing (36 h)
+- Automated ML pipelines with Kubeflow Pipelines (local `kind` or Vertex AI Pipelines) or Airflow/Dagster + MLflow, including automated evaluation gates before deployment (20 h)
+- Cloud data warehouse & batch ETL: loading the full 4.6M-row dataset into BigQuery for SQL feature engineering, plus an Apache Beam / Cloud Dataflow batch pipeline (16 h)
+- Automated CI/CD deployment, scheduled retraining, canary releases, and production monitoring (36 h)

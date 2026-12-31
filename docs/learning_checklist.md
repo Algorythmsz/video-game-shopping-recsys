@@ -66,3 +66,13 @@ This checklist tracks the hands-on engineering skills, tooling, and system-desig
 - [ ] **Decision records & engineering specs**: Write concise requirements, architecture decision logs (options considered, rationale, reversal triggers), cost/latency budgets, and an online A/B test plan.
 - [ ] **Data governance & privacy boundaries**: Separate safe public metadata from unlicensed or user-generated content requiring authentication.
 - [ ] **Articulating trade-offs**: Explain end-to-end architecture, failure modes, and design trade-offs clearly—both in weekly partner walkthroughs and in technical interviews.
+
+## 8. Post-Project MLOps & Cloud Scale-Up (Optional)
+
+Extensions to pursue after Week 8 using the same codebase to gain large-scale data, orchestration, and inference-serving experience:
+
+- [ ] **Dedicated real-time model serving**: Export Two-Tower / LightGBM models to ONNX Runtime or deploy them on Triton Inference Server / KServe (equivalent to TF Serving for PyTorch/ONNX) with dynamic batching, model versioning, and load testing.
+- [ ] **ML pipeline orchestration & evaluation gates**: Convert the manual `scripts/` workflow into a containerized DAG on Kubeflow Pipelines (local `kind` or serverless Vertex AI Pipelines) or Airflow/Dagster, paired with MLflow tracking and an automated quality gate that promotes a new model only if it beats the current baseline.
+- [ ] **Cloud data warehouse feature engineering (BigQuery)**: Load the full 4.6M-row dataset into BigQuery (free sandbox tier) and implement 5-core filtering, chronological splits, and user/item feature tables in SQL instead of pandas.
+- [ ] **Distributed batch ETL (Cloud Dataflow / Apache Beam)**: Build and run a one-shot batch ETL pipeline (`GCS → Dataflow → BigQuery`) to clean raw logs and generate training tables at scale (with budget alerts enabled).
+- [ ] **Production release & monitoring**: Add automated CI/CD deploys, scheduled retraining, canary rollouts, and latency/drift dashboards (e.g., Prometheus + Grafana).
